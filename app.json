@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Daily Poultry",
-    "slug": "poultry-mobile",
+    "name": "Broilix",
+    "slug": "broilix",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
@@ -71,6 +71,12 @@
           "imageWidth": 260
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "33752181-cd0f-448b-a640-01552625f5c0"
+      }
+    },
+    "owner": "sanxcodes-team"
   }
 }

@@ -167,7 +167,7 @@ export default function DashboardScreen() {
     <View style={styles.safeArea}>
       {/* Top App Bar */}
       <AppHeader
-        title="Daily Poultry"
+        title="Broilix"
         onNotificationsPress={() => setIsNotificationsOpen(true)}
       />
 
