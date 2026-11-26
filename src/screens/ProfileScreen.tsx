@@ -13,6 +13,7 @@ import {
 import { MaterialIcons, Feather } from "@expo/vector-icons";
 import { AppTheme } from "../constants/theme";
 import { dashboardService } from "../api/services";
+import { apiClient } from "../api/client";
 import AppHeader from "../components/common/AppHeader";
 import { ProfileSkeleton } from "../components/common/Skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -55,7 +56,14 @@ export default function ProfileScreen() {
             <View style={styles.userCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>
-              {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : "F"}
+              {currentUser?.name
+                ? currentUser.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w: string) => w.charAt(0).toUpperCase())
+                    .join("")
+                : "FA"}
             </Text>
           </View>
           <View style={styles.userInfo}>
@@ -202,6 +210,9 @@ export default function ProfileScreen() {
             <Feather name="log-out" size={18} color={theme.colors.rose} />
             <Text style={styles.logoutText}>Sign Out</Text>
           </TouchableOpacity>
+          <Text style={styles.versionText}>
+            v1.0.0 · {apiClient.defaults.baseURL || "Local"}
+          </Text>
         </View>
         </>
         )}
@@ -262,6 +273,8 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       height: 56,
       borderRadius: 28,
       backgroundColor: theme.colors.primary,
+      borderWidth: 2,
+      borderColor: theme.colors.primaryBorder,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -407,6 +420,12 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     },
     actionsContainer: {
       marginTop: 8,
+      gap: 12,
+    },
+    versionText: {
+      fontSize: 11,
+      color: theme.colors.textMuted,
+      textAlign: "center",
     },
     logoutButton: {
       flexDirection: "row",

@@ -164,7 +164,11 @@ export default function InventoriesScreen() {
               <Text style={[styles.metricValue, { color: theme.colors.rose }]}>
                 {totalBoxMortality.toLocaleString()}
               </Text>
-              <Text style={styles.metricSub}>Transit loss</Text>
+              <Text style={styles.metricSub}>
+                {totalHousedBirds > 0
+                  ? `${((totalBoxMortality / totalHousedBirds) * 100).toFixed(1)}% transit loss`
+                  : "Transit loss"}
+              </Text>
             </View>
           </View>
         ) : (

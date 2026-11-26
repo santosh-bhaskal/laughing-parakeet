@@ -234,15 +234,35 @@ export default function DashboardScreen() {
             {/* Industrial Phase Track */}
             <View style={styles.phaseTrack}>
               <View style={[styles.phaseBlock, { flex: 7 }]}>
-                <Text style={styles.phaseText}>Brood (1-7d)</Text>
+                <Text
+                  style={[
+                    styles.phaseText,
+                    latestAge <= 7 && { color: theme.colors.primary, fontWeight: "700" },
+                  ]}>
+                  Brood (1-7d)
+                </Text>
               </View>
               <View style={[styles.phaseBlock, { flex: 21 }]}>
-                <Text style={[styles.phaseText, { textAlign: "center" }]}>
+                <Text
+                  style={[
+                    styles.phaseText,
+                    { textAlign: "center" },
+                    latestAge > 7 &&
+                      latestAge <= 28 && {
+                        color: theme.colors.primary,
+                        fontWeight: "700",
+                      },
+                  ]}>
                   Grower (8-28d)
                 </Text>
               </View>
               <View style={[styles.phaseBlock, { flex: 14 }]}>
-                <Text style={[styles.phaseText, { textAlign: "right" }]}>
+                <Text
+                  style={[
+                    styles.phaseText,
+                    { textAlign: "right" },
+                    latestAge > 28 && { color: theme.colors.primary, fontWeight: "700" },
+                  ]}>
                   Finisher (29-42d)
                 </Text>
               </View>
@@ -356,10 +376,10 @@ export default function DashboardScreen() {
                     </Text>
 
                     <Feather
-                      name="chevron-right"
-                      size={16}
+                      name="edit-2"
+                      size={13}
                       color={theme.colors.textMuted}
-                      style={{ marginLeft: 2 }}
+                      style={{ marginLeft: 6 }}
                     />
                   </TouchableOpacity>
                 );
