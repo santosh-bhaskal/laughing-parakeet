@@ -9,6 +9,7 @@ import LaunchScreen from './src/screens/LaunchScreen';
 import LoginScreen from './src/screens/LoginScreen';
 import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { registerNotificationListeners } from './src/notifications/pushNotifications';
 
 // Keep the native green splash screen visible while JS bundle is preparing
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -34,6 +35,10 @@ function MainContent() {
       (StatusBar as any).setTranslucent?.(false);
     }
   }, [theme.colors.headerBg]);
+
+  useEffect(() => {
+    return registerNotificationListeners();
+  }, []);
 
   if (!isReady || isLoading) {
     return <LaunchScreen onFinish={() => setIsReady(true)} />;

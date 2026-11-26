@@ -5,7 +5,7 @@ import { getExpoPushToken, notificationPlatform } from '../notifications/pushNot
 
 const PUSH_TOKEN_STORAGE_KEY = '@expo_push_token';
 
-const pushNotificationService = {
+export const pushNotificationService = {
   registerCurrentDevice: async () => {
     try {
       const token = await getExpoPushToken();

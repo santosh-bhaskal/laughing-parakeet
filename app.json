@@ -34,7 +34,10 @@
         "resizeMode": "contain",
         "backgroundColor": "#166534"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
     },
     "androidStatusBar": {
       "backgroundColor": "#166534",
@@ -49,7 +52,13 @@
       "favicon": "./assets/logo.png"
     },
     "plugins": [
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/logo.png",
+          "color": "#166534"
+        }
+      ],
       [
         "expo-splash-screen",
         {

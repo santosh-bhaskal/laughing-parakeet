@@ -43,3 +43,20 @@ export async function getExpoPushToken(): Promise<string | null> {
 }
 
 export const notificationPlatform = Platform.OS === "ios" || Platform.OS === "android" ? Platform.OS : undefined;
+
+export function registerNotificationListeners(
+  onReceive?: (notification: Notifications.Notification) => void,
+  onRespond?: (response: Notifications.NotificationResponse) => void,
+) {
+  const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
+    onReceive?.(notification);
+  });
+  const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+    onRespond?.(response);
+  });
+
+  return () => {
+    receivedSub.remove();
+    responseSub.remove();
+  };
+}

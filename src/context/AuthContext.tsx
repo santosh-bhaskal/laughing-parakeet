@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authService } from '../api/services';
+import { authService, pushNotificationService } from '../api/services';
 import { setOnUnauthorizedCallback } from '../api/client';
 
 export interface AuthUser {
@@ -45,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (storedToken && storedUser) {
         setToken(storedToken);
         setUser(JSON.parse(storedUser));
+        void pushNotificationService.registerCurrentDevice();
       }
     } catch (e) {
       console.warn('Failed to restore auth session from storage', e);
