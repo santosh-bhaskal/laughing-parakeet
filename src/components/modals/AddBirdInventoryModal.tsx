@@ -129,11 +129,17 @@ export default function AddBirdInventoryModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.container}>
+          {/* Drag Handle */}
+          <View style={styles.dragHandle} />
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <MaterialIcons name="egg" size={22} color={theme.colors.primary} />
-              <Text style={styles.title}>Log Day-Old Chicks Arrival</Text>
+              <View>
+                <Text style={styles.title}>Log Day-Old Chicks Arrival</Text>
+                <Text style={styles.subtitle}>Record incoming chicks & start batch</Text>
+              </View>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />
@@ -214,10 +220,31 @@ export default function AddBirdInventoryModal({
               </View>
             </View>
 
+            {/* Quick Box Count Chips */}
+            <View style={styles.quickRow}>
+              {[10, 25, 50, 100].map((qty) => (
+                <TouchableOpacity
+                  key={qty}
+                  style={styles.quickChip}
+                  onPress={() => setBoxCount(String((Number(boxCount) || 0) + qty))}
+                >
+                  <Text style={styles.quickChipText}>+{qty} boxes</Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity style={styles.quickChipReset} onPress={() => setBoxCount('')}>
+                <Text style={styles.quickChipResetText}>Clear</Text>
+              </TouchableOpacity>
+            </View>
+
             {/* Arrived Summary Banner */}
             <View style={styles.summaryBanner}>
               <Text style={styles.summaryLabel}>Total Chicks Arrived:</Text>
               <Text style={styles.summaryValue}>{arrived.toLocaleString()}</Text>
+            </View>
+
+            <View style={styles.sectionLabel}>
+              <Feather name="sliders" size={13} color={theme.colors.textMuted} />
+              <Text style={styles.sectionLabelText}>TRANSIT ADJUSTMENTS (OPTIONAL)</Text>
             </View>
 
             {/* Deductions: Box Mortality & Weak */}
@@ -307,10 +334,20 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       maxHeight: '90%',
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
       gap: 14,
-      borderWidth: 1,
+      borderWidth: StyleSheet.hairlineWidth || 1,
       borderColor: theme.colors.cardBorder,
+    },
+    dragHandle: {
+      width: 38,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: theme.colors.cardBorder,
+      alignSelf: 'center',
+      marginBottom: 4,
     },
     header: {
       flexDirection: 'row',
@@ -320,12 +357,17 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     titleRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 10,
     },
     title: {
       fontSize: 17,
-      fontWeight: '700',
+      fontWeight: '800',
       color: theme.colors.textPrimary,
+    },
+    subtitle: {
+      fontSize: 11,
+      color: theme.colors.textMuted,
+      marginTop: 1,
     },
     closeButton: {
       padding: 6,
@@ -347,10 +389,50 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       gap: 6,
     },
     label: {
-      fontSize: 11,
+      fontSize: 10,
       fontWeight: '700',
       color: theme.colors.textMuted,
-      letterSpacing: 0.4,
+      letterSpacing: 0.5,
+    },
+    sectionLabel: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginTop: 2,
+    },
+    sectionLabelText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: theme.colors.textMuted,
+      letterSpacing: 0.6,
+    },
+    quickRow: {
+      flexDirection: 'row',
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    quickChip: {
+      backgroundColor: theme.colors.surfaceSubtle,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 6,
+      borderWidth: StyleSheet.hairlineWidth || 1,
+      borderColor: theme.colors.cardBorder,
+    },
+    quickChipText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: theme.colors.textSecondary,
+    },
+    quickChipReset: {
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      borderRadius: 6,
+    },
+    quickChipResetText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: theme.colors.textMuted,
     },
     input: {
       borderWidth: 1,

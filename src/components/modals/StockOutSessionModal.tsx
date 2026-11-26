@@ -151,13 +151,19 @@ export default function StockOutSessionModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.container}>
+          {/* Drag Handle */}
+          <View style={styles.dragHandle} />
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <MaterialIcons name="local-shipping" size={22} color={theme.colors.primary} />
-              <Text style={styles.title}>
-                {masterId ? `Stock Out Dispatch #${masterId}` : 'New Stock Out Dispatch'}
-              </Text>
+              <View>
+                <Text style={styles.title}>
+                  {masterId ? `Stock Out Dispatch #${masterId}` : 'New Stock Out Dispatch'}
+                </Text>
+                <Text style={styles.subtitle}>Weigh & record live bird crates</Text>
+              </View>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />
@@ -170,7 +176,7 @@ export default function StockOutSessionModal({
               <Text style={styles.loadingText}>Initializing dispatch session...</Text>
             </View>
           ) : (
-            <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               {/* Dispatch Date */}
               <DatePickerField
                 label="DISPATCH DATE"
@@ -298,10 +304,20 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       maxHeight: '90%',
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
       gap: 14,
-      borderWidth: 1,
+      borderWidth: StyleSheet.hairlineWidth || 1,
       borderColor: theme.colors.cardBorder,
+    },
+    dragHandle: {
+      width: 38,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: theme.colors.cardBorder,
+      alignSelf: 'center',
+      marginBottom: 4,
     },
     header: {
       flexDirection: 'row',
@@ -311,12 +327,17 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     titleRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 10,
     },
     title: {
       fontSize: 17,
-      fontWeight: '700',
+      fontWeight: '800',
       color: theme.colors.textPrimary,
+    },
+    subtitle: {
+      fontSize: 11,
+      color: theme.colors.textMuted,
+      marginTop: 1,
     },
     closeButton: {
       padding: 6,
@@ -402,8 +423,8 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     },
     addButton: {
       backgroundColor: theme.colors.primary,
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 42,
       borderRadius: 10,
       alignItems: 'center',
       justifyContent: 'center',

@@ -85,10 +85,10 @@ export default function LoginScreen() {
     const trimmedPhone = phone.trim();
     const trimmedPass = signUpPassword.trim();
 
-    if (!fName || !trimmedEmail || !trimmedPass) {
+    if (!fName || !lName || !trimmedEmail || !trimmedPass) {
       Alert.alert(
         "Required Fields",
-        "Please fill in your name, email address, and password.",
+        "Please fill in your first name, last name, email address, and password.",
       );
       return;
     }
@@ -111,13 +111,12 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      const fullName = `${fName} ${lName}`.trim();
       await signup({
-        name: fullName,
+        firstName: fName,
+        lastName: lName,
         email: trimmedEmail,
         password: trimmedPass,
-        ...(trimmedPhone ? { phone: trimmedPhone } : {}),
-      } as any);
+      });
     } catch (err: any) {
       const msg =
         err.response?.data?.message ||

@@ -55,6 +55,8 @@ export default function CreateFinalReportModal({
 
   const loadPrepareData = async () => {
     setFetchingPrepare(true);
+    setActiveBatchDbId(null);
+    setHasLoadedPrepare(false);
     try {
       const res = await finalReportService.getPrepareData();
       const data = res?.data || res;
@@ -110,6 +112,14 @@ export default function CreateFinalReportModal({
   const totalAmountPayable = Math.round(numSoldBirds * Number(rearingChargesPerBird));
 
   const handleSubmit = async () => {
+    if (!activeBatchDbId) {
+      Alert.alert(
+        'No Active Batch',
+        'There is no ongoing batch to settle. Please start a new batch first.'
+      );
+      return;
+    }
+
     setLoading(true);
     try {
       await finalReportService.create({
