@@ -158,12 +158,9 @@ export default function StockOutSessionModal({
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <MaterialIcons name="local-shipping" size={22} color={theme.colors.primary} />
-              <View>
-                <Text style={styles.title}>
-                  {masterId ? `Stock Out Dispatch #${masterId}` : 'New Stock Out Dispatch'}
-                </Text>
-                <Text style={styles.subtitle}>Weigh & record live bird crates</Text>
-              </View>
+              <Text style={styles.title}>
+                {masterId ? `Stock Out Dispatch #${masterId}` : 'New Stock Out Dispatch'}
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />

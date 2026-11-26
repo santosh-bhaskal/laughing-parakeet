@@ -216,34 +216,9 @@ export default function InventoryDetailModal({
               </View>
             </View>
 
-            <View style={styles.headerActions}>
-              <TouchableOpacity
-                onPress={handleDelete}
-                style={[styles.actionBtn, styles.deleteActionBtn]}
-                disabled={submitting || deleting}
-                activeOpacity={0.7}
-              >
-                {deleting ? (
-                  <ActivityIndicator size="small" color={theme.colors.rose} />
-                ) : (
-                  <Feather name="trash-2" size={15} color={theme.colors.rose} />
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setIsEditing(!isEditing)}
-                style={[styles.actionBtn, isEditing && styles.actionBtnActive]}
-                activeOpacity={0.7}
-              >
-                <Feather
-                  name={isEditing ? 'eye' : 'edit-2'}
-                  size={16}
-                  color={isEditing ? '#ffffff' : theme.colors.primary}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-                <Feather name="x" size={20} color={theme.colors.textMuted} />
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+              <Feather name="x" size={20} color={theme.colors.textMuted} />
+            </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
@@ -637,10 +612,6 @@ export default function InventoryDetailModal({
                   >
                     <Feather name="edit-2" size={15} color={theme.colors.primary} />
                     <Text style={styles.editOutlineBtnText}>Edit</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.8}>
-                    <Text style={styles.doneBtnText}>Close</Text>
                   </TouchableOpacity>
                 </View>
               </>

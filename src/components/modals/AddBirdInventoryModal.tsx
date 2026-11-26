@@ -136,10 +136,7 @@ export default function AddBirdInventoryModal({
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <MaterialIcons name="egg" size={22} color={theme.colors.primary} />
-              <View>
-                <Text style={styles.title}>Log Day-Old Chicks Arrival</Text>
-                <Text style={styles.subtitle}>Record incoming chicks & start batch</Text>
-              </View>
+              <Text style={styles.title}>Log Day-Old Chicks Arrival</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />

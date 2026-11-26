@@ -169,6 +169,8 @@ export default function CreateFinalReportModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.container}>
+          <View style={styles.dragHandle} />
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
@@ -385,10 +387,20 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       maxHeight: '92%',
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
       gap: 14,
-      borderWidth: 1,
+      borderWidth: StyleSheet.hairlineWidth || 1,
       borderColor: theme.colors.cardBorder,
+    },
+    dragHandle: {
+      width: 38,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: theme.colors.cardBorder,
+      alignSelf: 'center',
+      marginBottom: 4,
     },
     header: {
       flexDirection: 'row',

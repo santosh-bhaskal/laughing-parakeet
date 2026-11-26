@@ -102,18 +102,15 @@ export default function NotificationsModal({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.container}>
+          <View style={styles.dragHandle} />
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <View style={styles.bellIconWrap}>
                 <Feather name="bell" size={18} color={theme.colors.primary} />
               </View>
-              <View>
-                <Text style={styles.title}>Farm Notifications</Text>
-                <Text style={styles.subtitle}>
-                  {notifications.length} active updates & alerts
-                </Text>
-              </View>
+              <Text style={styles.title}>Farm Notifications</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />
@@ -161,11 +158,6 @@ export default function NotificationsModal({
               </View>
             ))}
           </ScrollView>
-
-          {/* Dismiss button */}
-          <TouchableOpacity style={styles.dismissBtn} onPress={onClose}>
-            <Text style={styles.dismissBtnText}>Close</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </Modal>
@@ -184,10 +176,20 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       maxHeight: '80%',
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 24,
       gap: 14,
       borderWidth: StyleSheet.hairlineWidth || 1,
       borderColor: theme.colors.cardBorder,
+    },
+    dragHandle: {
+      width: 38,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: theme.colors.cardBorder,
+      alignSelf: 'center',
+      marginBottom: 4,
     },
     header: {
       flexDirection: 'row',

@@ -87,10 +87,7 @@ export default function AddFeedInventoryModal({
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <MaterialIcons name="inventory" size={22} color={theme.colors.primary} />
-              <View>
-                <Text style={styles.title}>Log Feed Delivery</Text>
-                <Text style={styles.subtitle}>Record incoming feed bags to stock</Text>
-              </View>
+              <Text style={styles.title}>Log Feed Delivery</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
               <Feather name="x" size={20} color={theme.colors.textMuted} />
