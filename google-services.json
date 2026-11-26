@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "193274959376",
+    "project_id": "broilixharry",
+    "storage_bucket": "broilixharry.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:193274959376:android:ca9367a8a3a44392555c95",
+        "android_client_info": {
+          "package_name": "com.broilix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCB46FKt0VxR3xb7tQPUskURfqv2TypO4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

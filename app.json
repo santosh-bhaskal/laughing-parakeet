@@ -24,6 +24,7 @@
     },
     "android": {
       "package": "com.broilix.app",
+      "googleServicesFile": "./google-services.json",
       "backgroundColor": "#166534",
       "adaptiveIcon": {
         "backgroundColor": "#166534",
@@ -35,9 +36,8 @@
         "backgroundColor": "#166534"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "POST_NOTIFICATIONS"
-      ]
+      "permissions": ["POST_NOTIFICATIONS"],
+      "googleServicesFile": "./google-services.json"
     },
     "androidStatusBar": {
       "backgroundColor": "#166534",
