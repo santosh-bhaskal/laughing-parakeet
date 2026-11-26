@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
@@ -16,6 +16,7 @@ const Tab = createBottomTabNavigator();
 
 export default function TabNavigator() {
   const { theme, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <SafeAreaView
@@ -33,8 +34,8 @@ export default function TabNavigator() {
             backgroundColor: theme.colors.tabBarBg,
             borderTopColor: theme.colors.tabBarBorder,
             borderTopWidth: 1,
-            height: 64,
-            paddingBottom: 8,
+            height: 60 + insets.bottom,
+            paddingBottom: Math.max(insets.bottom, 8),
             paddingTop: 8,
           },
           tabBarLabelStyle: {
