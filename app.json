@@ -72,11 +72,11 @@
         }
       ]
     ],
+    "owner": "sanxcodes-team",
     "extra": {
       "eas": {
-        "projectId": "33752181-cd0f-448b-a640-01552625f5c0"
+        "projectId": "28ed1845-5380-47ac-81ff-829cc34385cf"
       }
-    },
-    "owner": "sanxcodes-team"
+    }
   }
 }

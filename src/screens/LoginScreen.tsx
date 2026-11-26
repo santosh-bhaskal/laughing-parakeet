@@ -187,7 +187,7 @@ export default function LoginScreen() {
                     />
                     <TextInput
                       style={styles.textInput}
-                      placeholder="marcus@flockflow.io"
+                      placeholder="name@email.com"
                       placeholderTextColor={theme.colors.textMuted}
                       value={identifier}
                       onChangeText={setIdentifier}
