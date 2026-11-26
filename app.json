@@ -4,23 +4,13 @@
     "slug": "broilix",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#166534",
     "primaryColor": "#166534",
-    "splash": {
-      "image": "./assets/logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#166534"
-    },
     "ios": {
       "supportsTablet": true,
-      "backgroundColor": "#166534",
-      "splash": {
-        "image": "./assets/logo.png",
-        "resizeMode": "contain",
-        "backgroundColor": "#166534"
-      }
+      "backgroundColor": "#166534"
     },
     "android": {
       "package": "com.broilix.app",
@@ -28,25 +18,12 @@
       "backgroundColor": "#166534",
       "adaptiveIcon": {
         "backgroundColor": "#166534",
-        "foregroundImage": "./assets/logo.png"
-      },
-      "splash": {
-        "image": "./assets/logo.png",
-        "resizeMode": "contain",
-        "backgroundColor": "#166534"
+        "foregroundImage": "./assets/icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["POST_NOTIFICATIONS"],
-      "googleServicesFile": "./google-services.json"
-    },
-    "androidStatusBar": {
-      "backgroundColor": "#166534",
-      "barStyle": "light-content",
-      "translucent": false
-    },
-    "androidNavigationBar": {
-      "backgroundColor": "#166534",
-      "barStyle": "light-content"
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/logo.png"
@@ -55,7 +32,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/logo.png",
+          "icon": "./assets/icon.png",
           "color": "#166534"
         }
       ],
@@ -70,7 +47,8 @@
           },
           "imageWidth": 260
         }
-      ]
+      ],
+      "expo-font"
     ],
     "owner": "sanxcodes-team",
     "extra": {
