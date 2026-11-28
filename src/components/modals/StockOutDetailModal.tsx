@@ -185,7 +185,7 @@ export default function StockOutDetailModal({
         onPress: async () => {
           try {
             await stockOutService.deleteEntry(entryId);
-            refetchEntries();
+            await refetchEntries();
             onSuccess?.();
           } catch (err: any) {
             const msg =
@@ -217,18 +217,29 @@ export default function StockOutDetailModal({
       await refetchEntries();
       onSuccess?.();
     } catch (err: any) {
-      const msg =
-        err.response?.data?.message || err.message || "Failed to add crate entry.";
+      const msg = err.response?.data?.message || err.message || "Failed to add entry.";
       Alert.alert("Error", msg);
     } finally {
       setIsAddingCrate(false);
     }
   };
 
-  const currentBirds = Number(record.totalBirds || 0);
-  const currentWeight = Number(record.totalWeight || 0);
-  const currentAvgWeight =
-    record.avgWeight !== undefined
+  const hasLiveEntries = entriesList.length > 0;
+  const currentBirds = hasLiveEntries
+    ? entriesList.reduce((sum: number, e: any) => sum + (Number(e.birds) || 0), 0)
+    : Number(record.totalBirds || 0);
+  const currentWeight = hasLiveEntries
+    ? Number(
+        entriesList
+          .reduce((sum: number, e: any) => sum + (Number(e.weight) || 0), 0)
+          .toFixed(2),
+      )
+    : Number(record.totalWeight || 0);
+  const currentAvgWeight = hasLiveEntries
+    ? currentBirds > 0
+      ? Number((currentWeight / currentBirds).toFixed(2))
+      : 0
+    : record.avgWeight !== undefined
       ? Number(record.avgWeight)
       : currentBirds > 0
         ? Number((currentWeight / currentBirds).toFixed(2))
@@ -584,7 +595,7 @@ export default function StockOutDetailModal({
                         ) : (
                           <>
                             <Feather name="plus" size={14} color="#ffffff" />
-                            <Text style={styles.inlineAddBtnText}>Add Crate</Text>
+                            <Text style={styles.inlineAddBtnText}>Add</Text>
                           </>
                         )}
                       </TouchableOpacity>
