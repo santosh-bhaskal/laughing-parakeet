@@ -48,6 +48,8 @@ export default function StockOutDetailModal({
   const [crateBirds, setCrateBirds] = useState("");
   const [crateWeight, setCrateWeight] = useState("");
   const [isAddingCrate, setIsAddingCrate] = useState(false);
+  const [hasCrateChanges, setHasCrateChanges] = useState(false);
+  const [savingSession, setSavingSession] = useState(false);
 
   const {
     data: entriesData,
@@ -75,6 +77,7 @@ export default function StockOutDetailModal({
   useEffect(() => {
     if (record) {
       setIsEditing(false);
+      setHasCrateChanges(false);
       const rawDate = record.date ? new Date(record.date) : new Date();
       setEditDate(
         !isNaN(rawDate.getTime())
@@ -192,7 +195,8 @@ export default function StockOutDetailModal({
         onPress: async () => {
           try {
             await stockOutService.deleteEntry(entryId);
-            refetchEntries();
+            setHasCrateChanges(true);
+            await refetchEntries();
             onSuccess?.();
           } catch (err: any) {
             const msg =
@@ -221,6 +225,7 @@ export default function StockOutDetailModal({
       });
       setCrateBirds("");
       setCrateWeight("");
+      setHasCrateChanges(true);
       await refetchEntries();
       onSuccess?.();
     } catch (err: any) {
@@ -240,16 +245,62 @@ export default function StockOutDetailModal({
     0,
   );
   const isFinalized = record.status === 1 || Number(record.totalBirds) > 0;
-  const currentBirds =
-    Number(record.totalBirds) > 0 ? Number(record.totalBirds) : entriesBirds;
-  const currentWeight =
-    Number(record.totalWeight) > 0 ? Number(record.totalWeight) : entriesWeight;
-  const currentAvgWeight =
-    Number(record.avgWeight) > 0
+  const useLiveCrateTotals = hasCrateChanges || Number(record.totalBirds) === 0;
+  const currentBirds = useLiveCrateTotals
+    ? entriesBirds
+    : Number(record.totalBirds || 0);
+  const currentWeight = useLiveCrateTotals
+    ? entriesWeight
+    : Number(record.totalWeight || 0);
+  const currentAvgWeight = useLiveCrateTotals
+    ? currentBirds > 0
+      ? Number((currentWeight / currentBirds).toFixed(2))
+      : 0
+    : Number(record.avgWeight) > 0
       ? Number(record.avgWeight)
       : currentBirds > 0
         ? Number((currentWeight / currentBirds).toFixed(2))
         : 0;
+
+  const canSaveSession =
+    entriesList.length > 0 &&
+    (hasCrateChanges ||
+      !isFinalized ||
+      entriesBirds !== Number(record.totalBirds || 0) ||
+      entriesWeight !== Number(record.totalWeight || 0));
+
+  const handleSaveSession = async () => {
+    if (!record?.id) return;
+    setSavingSession(true);
+    try {
+      const avg =
+        entriesBirds > 0 ? Number((entriesWeight / entriesBirds).toFixed(2)) : 0;
+      const parsedDate = record.date ? new Date(record.date) : new Date();
+      const isoDate = !isNaN(parsedDate.getTime())
+        ? parsedDate.toISOString()
+        : new Date().toISOString();
+
+      await stockOutService.updateMaster(record.id, {
+        date: isoDate,
+        totalBirds: entriesBirds,
+        totalWeight: entriesWeight,
+        avgWeight: avg,
+      });
+      setHasCrateChanges(false);
+      Alert.alert(
+        "Session Saved",
+        `Dispatch saved with ${entriesBirds} birds (${entriesWeight} kg).`,
+      );
+      onSuccess?.();
+      onClose();
+    } catch (err: any) {
+      const msg =
+        err.response?.data?.message || err.message || "Failed to save session.";
+      Alert.alert("Save Failed", msg);
+    } finally {
+      setSavingSession(false);
+    }
+  };
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -644,6 +695,29 @@ export default function StockOutDetailModal({
                 </View>
 
                 {/* View Mode Footer Actions */}
+                {canSaveSession && (
+                  <TouchableOpacity
+                    style={[
+                      styles.primaryBtn,
+                      { marginBottom: 8 },
+                      savingSession && styles.btnDisabled,
+                    ]}
+                    onPress={handleSaveSession}
+                    disabled={savingSession || deleting}
+                    activeOpacity={0.85}>
+                    {savingSession ? (
+                      <ActivityIndicator size="small" color="#ffffff" />
+                    ) : (
+                      <>
+                        <Feather name="check" size={16} color="#ffffff" />
+                        <Text style={styles.primaryBtnText}>
+                          Save Session ({entriesBirds} birds · {entriesWeight} kg)
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                )}
+
                 <View style={styles.footerRow}>
                   <TouchableOpacity
                     style={styles.deleteOutlineBtn}
