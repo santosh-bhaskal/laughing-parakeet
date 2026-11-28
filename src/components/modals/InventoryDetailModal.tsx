@@ -15,6 +15,7 @@ import { MaterialIcons, Feather } from '@expo/vector-icons';
 import { AppTheme } from '../../constants/theme';
 import { useAppTheme } from '../../context/ThemeContext';
 import { inventoryService } from '../../api/services';
+import DatePickerField from '../common/DatePickerField';
 
 interface InventoryDetailModalProps {
   visible: boolean;
@@ -37,6 +38,7 @@ export default function InventoryDetailModal({
   const [isEditing, setIsEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [editDate, setEditDate] = useState('');
 
   // Bird edit fields
   const [batchNo, setBatchNo] = useState('');
@@ -58,6 +60,12 @@ export default function InventoryDetailModal({
   useEffect(() => {
     if (record) {
       setIsEditing(false);
+      const rawDate = record.date ? new Date(record.date) : new Date();
+      setEditDate(
+        !isNaN(rawDate.getTime())
+          ? rawDate.toISOString().split('T')[0]
+          : new Date().toISOString().split('T')[0],
+      );
       if (type === 'birds') {
         setBatchNo(String(record.batchId || record.batchNo || ''));
         setBoxCount(String(record.boxCount ?? ''));
@@ -107,10 +115,17 @@ export default function InventoryDetailModal({
     if (!record?.id) return;
     setSubmitting(true);
     try {
+      const parsedDate = editDate.trim()
+        ? new Date(editDate.trim())
+        : new Date(record.date || Date.now());
+      const isoDate = !isNaN(parsedDate.getTime())
+        ? parsedDate.toISOString()
+        : new Date().toISOString();
+
       if (isBirds) {
         const payload = {
-          date: record.date || new Date().toISOString(),
-          batchNo: batchNo || record.batchId,
+          date: isoDate,
+          batchId: Number(batchNo) || record.batchId,
           boxCount: Number(boxCount) || 0,
           birdsPerBoxCount: Number(birdsPerBoxCount) || 0,
           birdsArrivedCount: Number(birdsArrivedCount) || 0,
@@ -124,8 +139,7 @@ export default function InventoryDetailModal({
         Alert.alert('Success', 'Bird arrival record updated successfully.');
       } else {
         const payload = {
-          date: record.date || new Date().toISOString(),
-          batchId: Number(batchNo) || record.batchId,
+          date: isoDate,
           feedName: feedName.trim(),
           bagsArrivedCount: Number(bagsArrivedCount) || 0,
           driverName: driverName.trim(),
@@ -225,6 +239,12 @@ export default function InventoryDetailModal({
             {isEditing ? (
               /* ================= EDIT MODE ================= */
               <View style={styles.formContainer}>
+                <DatePickerField
+                  label={isBirds ? 'ARRIVAL DATE' : 'DELIVERY DATE'}
+                  value={editDate}
+                  onChange={setEditDate}
+                />
+
                 {isBirds ? (
                   <>
                     <View style={styles.inputGroup}>
