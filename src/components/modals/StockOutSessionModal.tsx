@@ -33,6 +33,7 @@ export default function StockOutSessionModal({
 
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [masterId, setMasterId] = useState<number | null>(null);
+  const [stockOutNo, setStockOutNo] = useState<number | null>(null);
   const [initializing, setInitializing] = useState(false);
   const [entries, setEntries] = useState<any[]>([]);
   const [birds, setBirds] = useState('');
@@ -53,7 +54,9 @@ export default function StockOutSessionModal({
       const isoDate = isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       const res = await stockOutService.createMaster({ date: isoDate });
       const newId = res?.masterId || res?.data?.id || res?.id;
+      const newNo = res?.stockOutNo || res?.data?.stockOutNo || newId;
       setMasterId(newId);
+      setStockOutNo(newNo);
     } catch (err: any) {
       Alert.alert('Error', err.message || 'Failed to start stock out session.');
     } finally {
@@ -132,16 +135,13 @@ export default function StockOutSessionModal({
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setEntries([]);
       setMasterId(null);
+      setStockOutNo(null);
       setDate(new Date().toISOString().split('T')[0]);
       onSuccess();
       onClose();
     } catch (err: any) {
-      Alert.alert('Finalized', 'Stock out session marked as completed.');
-      setEntries([]);
-      setMasterId(null);
-      setDate(new Date().toISOString().split('T')[0]);
-      onSuccess();
-      onClose();
+      const msg = err.response?.data?.message || err.message || 'Failed to finalize dispatch session.';
+      Alert.alert('Finalize Failed', msg);
     } finally {
       setFinalizing(false);
     }
@@ -159,7 +159,9 @@ export default function StockOutSessionModal({
             <View style={styles.titleRow}>
               <MaterialIcons name="local-shipping" size={22} color={theme.colors.primary} />
               <Text style={styles.title}>
-                {masterId ? `Stock Out Dispatch #${masterId}` : 'New Stock Out Dispatch'}
+                {stockOutNo || masterId
+                  ? `Stock Out Dispatch #${stockOutNo || masterId}`
+                  : 'New Stock Out Dispatch'}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>

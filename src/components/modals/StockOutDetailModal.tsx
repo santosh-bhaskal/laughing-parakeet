@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AppTheme } from "../../constants/theme";
 import { useAppTheme } from "../../context/ThemeContext";
 import { stockOutService } from "../../api/services";
+import DatePickerField from "../common/DatePickerField";
 
 interface StockOutDetailModalProps {
   visible: boolean;
@@ -37,8 +38,7 @@ export default function StockOutDetailModal({
   const [deleting, setDeleting] = useState(false);
 
   // Editable fields
-  const [stockOutNo, setStockOutNo] = useState("");
-  const [batchNo, setBatchNo] = useState("");
+  const [editDate, setEditDate] = useState("");
   const [totalBirds, setTotalBirds] = useState("");
   const [totalWeight, setTotalWeight] = useState("");
   const [avgWeight, setAvgWeight] = useState("");
@@ -75,8 +75,12 @@ export default function StockOutDetailModal({
   useEffect(() => {
     if (record) {
       setIsEditing(false);
-      setStockOutNo(String(record.stockOutNo || record.id || ""));
-      setBatchNo(String(record.batchId || record.batchNo || ""));
+      const rawDate = record.date ? new Date(record.date) : new Date();
+      setEditDate(
+        !isNaN(rawDate.getTime())
+          ? rawDate.toISOString().split("T")[0]
+          : new Date().toISOString().split("T")[0],
+      );
       setTotalBirds(String(record.totalBirds ?? ""));
       setTotalWeight(String(record.totalWeight ?? ""));
       setAvgWeight(String(record.avgWeight ?? ""));
@@ -110,17 +114,24 @@ export default function StockOutDetailModal({
 
   const handleUpdate = async () => {
     if (!record?.id) return;
+    const birds = Number(totalBirds);
+    const weight = Number(totalWeight);
+    if (isNaN(birds) || birds < 0 || isNaN(weight) || weight < 0) {
+      Alert.alert("Invalid Input", "Please enter valid numbers for birds and weight.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const birds = Number(totalBirds) || 0;
-      const weight = Number(totalWeight) || 0;
       const avg =
         birds > 0 ? Number((weight / birds).toFixed(2)) : Number(avgWeight) || 0;
+      const parsedDate = editDate.trim() ? new Date(editDate.trim()) : new Date(record.date || Date.now());
+      const isoDate = !isNaN(parsedDate.getTime())
+        ? parsedDate.toISOString()
+        : new Date().toISOString();
 
       const payload = {
-        date: record.date || new Date().toISOString(),
-        batchId: Number(batchNo) || record.batchId,
-        stockOutNo: Number(stockOutNo) || record.stockOutNo,
+        date: isoDate,
         totalBirds: birds,
         totalWeight: weight,
         avgWeight: avg,
@@ -282,29 +293,31 @@ export default function StockOutDetailModal({
             {isEditing ? (
               /* ================= EDIT MODE ================= */
               <View style={styles.formContainer}>
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Dispatch / Load Number</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={stockOutNo}
-                    onChangeText={setStockOutNo}
-                    placeholder="Load number"
-                    keyboardType="numeric"
-                    placeholderTextColor={theme.colors.textMuted}
-                  />
-                </View>
+                <DatePickerField
+                  label="DISPATCH DATE"
+                  value={editDate}
+                  onChange={setEditDate}
+                />
 
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Batch Number</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={batchNo}
-                    onChangeText={setBatchNo}
-                    placeholder="Batch ID"
-                    keyboardType="numeric"
-                    placeholderTextColor={theme.colors.textMuted}
-                  />
-                </View>
+                {entriesList.length > 0 && (
+                  <TouchableOpacity
+                    style={[styles.editOutlineBtn, { height: 38, marginBottom: 4 }]}
+                    onPress={() => {
+                      setTotalBirds(String(entriesBirds));
+                      setTotalWeight(String(entriesWeight));
+                      setAvgWeight(
+                        entriesBirds > 0
+                          ? (entriesWeight / entriesBirds).toFixed(2)
+                          : "0",
+                      );
+                    }}
+                    activeOpacity={0.75}>
+                    <Feather name="refresh-cw" size={14} color={theme.colors.primary} />
+                    <Text style={styles.editOutlineBtnText}>
+                      Sync Totals from {entriesList.length} Crate(s) ({entriesBirds} birds · {entriesWeight} kg)
+                    </Text>
+                  </TouchableOpacity>
+                )}
 
                 <View style={styles.inputRow}>
                   <View style={[styles.inputGroup, { flex: 1 }]}>
@@ -649,7 +662,21 @@ export default function StockOutDetailModal({
 
                   <TouchableOpacity
                     style={styles.editOutlineBtn}
-                    onPress={() => setIsEditing(true)}
+                    onPress={() => {
+                      if (
+                        (Number(totalBirds) === 0 || !totalBirds) &&
+                        entriesList.length > 0
+                      ) {
+                        setTotalBirds(String(entriesBirds));
+                        setTotalWeight(String(entriesWeight));
+                        setAvgWeight(
+                          entriesBirds > 0
+                            ? (entriesWeight / entriesBirds).toFixed(2)
+                            : "0",
+                        );
+                      }
+                      setIsEditing(true);
+                    }}
                     activeOpacity={0.8}>
                     <Feather name="edit-2" size={15} color={theme.colors.primary} />
                     <Text style={styles.editOutlineBtnText}>Edit</Text>
