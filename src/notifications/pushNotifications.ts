@@ -17,12 +17,27 @@ export async function getExpoPushToken(): Promise<string | null> {
   if (Platform.OS === "web") return null;
 
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-      name: "General notifications",
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#166534",
-    });
+    try {
+      const existingChannel = await Notifications.getNotificationChannelAsync(ANDROID_CHANNEL_ID);
+      if (!existingChannel) {
+        await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+          name: "General notifications",
+          importance: Notifications.AndroidImportance.HIGH,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: "#166534",
+        });
+      }
+    } catch {
+      try {
+        await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+          name: "General notifications",
+          importance: Notifications.AndroidImportance.DEFAULT,
+        });
+      } catch (channelErr) {
+        // Non-fatal: Android creates a fallback channel when a notification arrives
+        console.warn("Could not configure Android notification channel", channelErr);
+      }
+    }
   }
 
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
