@@ -52,28 +52,24 @@ export default function StockOutDetailModal({
   const {
     data: entriesData,
     isLoading: isLoadingEntries,
+    isError: isEntriesError,
     refetch: refetchEntries,
   } = useQuery({
     queryKey: ["stockoutEntries", masterId],
     queryFn: async () => {
-      try {
-        const res = await stockOutService.getEntries(masterId);
-        if (Array.isArray(res) && res.length > 0) return res;
-        if (Array.isArray((res as any)?.entries) && (res as any).entries.length > 0) {
-          return (res as any).entries;
-        }
-      } catch (e) {}
-
-      try {
-        const masterRes = await stockOutService.getMasterById(masterId);
-        if (masterRes?.entries && Array.isArray(masterRes.entries)) {
-          return masterRes.entries;
-        }
-      } catch (e) {}
-
+      // Primary: GET /stockout/entry/:masterId
+      const res = await stockOutService.getEntries(masterId);
+      if (Array.isArray(res)) return res;
+      // Fallback: pull entries from master record relation
+      const masterRes = await stockOutService.getMasterById(masterId);
+      if (masterRes?.entries && Array.isArray(masterRes.entries)) {
+        return masterRes.entries;
+      }
       return [];
     },
     enabled: visible && !!masterId,
+    retry: 1,
+    staleTime: 0,
   });
 
   useEffect(() => {
@@ -185,7 +181,7 @@ export default function StockOutDetailModal({
         onPress: async () => {
           try {
             await stockOutService.deleteEntry(entryId);
-            await refetchEntries();
+            refetchEntries();
             onSuccess?.();
           } catch (err: any) {
             const msg =
@@ -224,22 +220,21 @@ export default function StockOutDetailModal({
     }
   };
 
-  const hasLiveEntries = entriesList.length > 0;
-  const currentBirds = hasLiveEntries
-    ? entriesList.reduce((sum: number, e: any) => sum + (Number(e.birds) || 0), 0)
-    : Number(record.totalBirds || 0);
-  const currentWeight = hasLiveEntries
-    ? Number(
-        entriesList
-          .reduce((sum: number, e: any) => sum + (Number(e.weight) || 0), 0)
-          .toFixed(2),
-      )
-    : Number(record.totalWeight || 0);
-  const currentAvgWeight = hasLiveEntries
-    ? currentBirds > 0
-      ? Number((currentWeight / currentBirds).toFixed(2))
-      : 0
-    : record.avgWeight !== undefined
+  const entriesBirds = entriesList.reduce(
+    (sum: number, e: any) => sum + (Number(e.birds) || 0),
+    0,
+  );
+  const entriesWeight = entriesList.reduce(
+    (sum: number, e: any) => sum + (Number(e.weight) || 0),
+    0,
+  );
+  const isFinalized = record.status === 1 || Number(record.totalBirds) > 0;
+  const currentBirds =
+    Number(record.totalBirds) > 0 ? Number(record.totalBirds) : entriesBirds;
+  const currentWeight =
+    Number(record.totalWeight) > 0 ? Number(record.totalWeight) : entriesWeight;
+  const currentAvgWeight =
+    Number(record.avgWeight) > 0
       ? Number(record.avgWeight)
       : currentBirds > 0
         ? Number((currentWeight / currentBirds).toFixed(2))
@@ -467,9 +462,27 @@ export default function StockOutDetailModal({
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Load Status</Text>
-                    <View style={styles.statusBadge}>
-                      <View style={styles.statusDot} />
-                      <Text style={styles.statusBadgeText}>Finalized & Dispatched</Text>
+                    <View
+                      style={[
+                        styles.statusBadge,
+                        !isFinalized && {
+                          backgroundColor: "#fef3c7",
+                          borderColor: "#fde68a",
+                        },
+                      ]}>
+                      <View
+                        style={[
+                          styles.statusDot,
+                          !isFinalized && { backgroundColor: "#d97706" },
+                        ]}
+                      />
+                      <Text
+                        style={[
+                          styles.statusBadgeText,
+                          !isFinalized && { color: "#92400e" },
+                        ]}>
+                        {isFinalized ? "Finalized & Dispatched" : "Open Session"}
+                      </Text>
                     </View>
                   </View>
                 </View>
@@ -488,6 +501,20 @@ export default function StockOutDetailModal({
                       <Text style={styles.loadingText}>
                         Fetching weighment entries...
                       </Text>
+                    </View>
+                  ) : isEntriesError ? (
+                    <View style={styles.noEntriesBox}>
+                      <Feather name="alert-circle" size={26} color={theme.colors.rose} />
+                      <Text style={[styles.noEntriesText, { color: theme.colors.rose }]}>
+                        Failed to load crate weighments.
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => refetchEntries()}
+                        style={[styles.inlineAddBtn, { marginTop: 6 }]}
+                        activeOpacity={0.8}>
+                        <Feather name="refresh-cw" size={13} color="#ffffff" />
+                        <Text style={styles.inlineAddBtnText}>Retry</Text>
+                      </TouchableOpacity>
                     </View>
                   ) : entriesList.length === 0 ? (
                     <View style={styles.noEntriesBox}>

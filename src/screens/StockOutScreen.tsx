@@ -92,7 +92,7 @@ export default function StockOutScreen() {
           <View style={styles.metricCard}>
             <Text style={styles.metricLabel}>SESSIONS</Text>
             <Text style={styles.metricValue}>{totalDispatches}</Text>
-            <Text style={styles.metricSub}>{mastersList.filter(m => Number(m.totalBirds) > 0).length} finalized</Text>
+            <Text style={styles.metricSub}>{mastersList.filter(m => m.status === 1 || Number(m.totalBirds) > 0).length} finalized</Text>
           </View>
 
           <View style={styles.metricCard}>
@@ -164,9 +164,9 @@ export default function StockOutScreen() {
                       Load #{item.stockOutNo || item.id}
                     </Text>
                     <Text style={styles.tdSub}>{formatDate(item.date)}</Text>
-                    <View style={Number(item.totalBirds) > 0 ? styles.statusBadgeFinalized : styles.statusBadgeOpen}>
-                      <Text style={Number(item.totalBirds) > 0 ? styles.statusTextFinalized : styles.statusTextOpen}>
-                        {Number(item.totalBirds) > 0 ? "Finalized" : "Open"}
+                    <View style={(item.status === 1 || Number(item.totalBirds) > 0) ? styles.statusBadgeFinalized : styles.statusBadgeOpen}>
+                      <Text style={(item.status === 1 || Number(item.totalBirds) > 0) ? styles.statusTextFinalized : styles.statusTextOpen}>
+                        {(item.status === 1 || Number(item.totalBirds) > 0) ? "Finalized" : "Open"}
                       </Text>
                     </View>
                   </View>
