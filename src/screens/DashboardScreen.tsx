@@ -92,6 +92,18 @@ export default function DashboardScreen() {
   const latestAge = recordsList[0]?.birdAgeInDays
     ? Number(recordsList[0].birdAgeInDays)
     : 0;
+
+  const nextRecordDate = useMemo(() => {
+    const raw = recordsList[0]?.date;
+    if (raw) {
+      const d = new Date(raw);
+      if (!isNaN(d.getTime())) {
+        d.setDate(d.getDate() + 1);
+        return d.toISOString().split("T")[0];
+      }
+    }
+    return new Date().toISOString().split("T")[0];
+  }, [recordsList]);
   const targetCycleDays = 42;
   const cyclePercent =
     latestAge > 0 ? Math.min(100, Math.round((latestAge / targetCycleDays) * 100)) : 0;
@@ -182,212 +194,239 @@ export default function DashboardScreen() {
             tintColor={theme.colors.primaryMedium}
           />
         }>
-        {(isLoadingTelemetry || isLoadingRecords) && !telemetry && !recordsList.length && !refreshing ? (
+        {(isLoadingTelemetry || isLoadingRecords) &&
+        !telemetry &&
+        !recordsList.length &&
+        !refreshing ? (
           <DashboardSkeleton />
         ) : (
           <>
             {/* Active Batch Hero Card */}
             <View style={styles.heroCard}>
-          <View style={styles.heroHeader}>
-            <View>
-              <View style={styles.batchTitleRow}>
-                <Text style={styles.batchTitle}>
-                  {hasBatch ? `Batch #${telemetry?.activeBatchId}` : "No Batch"}
-                </Text>
-                {hasBatch && (
-                  <View style={styles.breedPill}>
-                    <Text style={styles.breedPillText}>Broiler</Text>
+              <View style={styles.heroHeader}>
+                <View>
+                  <View style={styles.batchTitleRow}>
+                    <Text style={styles.batchTitle}>
+                      {hasBatch ? `Batch #${telemetry?.activeBatchId}` : "No Batch"}
+                    </Text>
+                    {hasBatch && (
+                      <View style={styles.breedPill}>
+                        <Text style={styles.breedPillText}>Broiler</Text>
+                      </View>
+                    )}
                   </View>
-                )}
-              </View>
-              <Text style={styles.batchSubtitle}>
-                {hasBatch
-                  ? `Active cycle · ${aliveBirds.toLocaleString()} birds alive`
-                  : "No active flock cycle"}
-              </Text>
-              {!hasBatch && (
-                <TouchableOpacity
-                  onPress={() => (navigation as any).navigate('Inventories')}
-                  style={styles.startBatchBtn}>
-                  <Feather name="plus-circle" size={14} color={theme.colors.primary} />
-                  <Text style={styles.startBatchBtnText}>Start New Batch</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-            <View style={styles.dayPill}>
-              <Text style={styles.dayPillBold}>
-                Day {latestAge}{" "}
-                <Text style={styles.dayPillMuted}>/ {targetCycleDays}</Text>
-              </Text>
-            </View>
-          </View>
-
-          {/* Segmented Lifecycle Progress */}
-          <View style={styles.progressContainer}>
-            <View style={styles.progressLabelRow}>
-              <Text style={styles.progressLabel}>CYCLE PROGRESS</Text>
-              <Text style={styles.progressPercent}>{cyclePercent}%</Text>
-            </View>
-            <View style={styles.progressBarTrack}>
-              <View style={[styles.progressBarFill, { width: `${cyclePercent}%` }]} />
-            </View>
-            {/* Industrial Phase Track */}
-            <View style={styles.phaseTrack}>
-              <View style={[styles.phaseBlock, { flex: 7 }]}>
-                <Text
-                  style={[
-                    styles.phaseText,
-                    latestAge <= 7 && { color: theme.colors.primary, fontWeight: "700" },
-                  ]}>
-                  Brood (1-7d)
-                </Text>
-              </View>
-              <View style={[styles.phaseBlock, { flex: 21 }]}>
-                <Text
-                  style={[
-                    styles.phaseText,
-                    { textAlign: "center" },
-                    latestAge > 7 &&
-                      latestAge <= 28 && {
-                        color: theme.colors.primary,
-                        fontWeight: "700",
-                      },
-                  ]}>
-                  Grower (8-28d)
-                </Text>
-              </View>
-              <View style={[styles.phaseBlock, { flex: 14 }]}>
-                <Text
-                  style={[
-                    styles.phaseText,
-                    { textAlign: "right" },
-                    latestAge > 28 && { color: theme.colors.primary, fontWeight: "700" },
-                  ]}>
-                  Finisher (29-42d)
-                </Text>
-              </View>
-            </View>
-            <View style={styles.progressFooterRow}>
-              <View style={styles.timeRemainingRow}>
-                <Feather name="clock" size={12} color={theme.colors.textMuted} />
-                <Text style={styles.timeRemainingText}>
-                  {daysLeft} days until target harvest
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* 2x2 Key Metrics Grid - Summary Cards */}
-        <View style={styles.grid}>
-          {summaryCards.map((card, idx) => (
-            <View
-              key={idx}
-              style={[styles.card, { borderLeftWidth: 3, borderLeftColor: card.iconColor }]}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardLabel}>{card.title.toUpperCase()}</Text>
-              </View>
-              <View style={styles.unitRow}>
-                <Text style={styles.cardValue}>{card.value}</Text>
-                {!!card.unit && <Text style={styles.unitText}>{card.unit}</Text>}
-              </View>
-              <View style={styles.cardSubtitleRowBetween}>
-                <Text
-                  style={[
-                    styles.subtext,
-                    card.title === "Mortality" &&
-                      mortality > 0 && { color: "#dc2626", fontWeight: "600" },
-                    card.title === "Alive Birds" && {
-                      color: "#16a34a",
-                      fontWeight: "600",
-                    },
-                  ]}>
-                  {card.subtitle}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Recent Daily Logs Table */}
-        <View style={styles.tableCard}>
-          <View style={styles.tableCardHeader}>
-            <Text style={styles.tableCardTitle}>Recent Daily Logs</Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>{recordsList.length} Records</Text>
-            </View>
-          </View>
-
-          {/* Loading Indicator */}
-          {isLoadingRecords && !refreshing ? (
-            <TableRowsSkeleton rows={5} columns={4} />
-          ) : recordsList.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <MaterialIcons name="edit-calendar" size={40} color={theme.colors.cardBorder} />
-              <Text style={styles.emptyTitle}>No daily logs recorded</Text>
-              <Text style={styles.emptySub}>
-                Daily farm logs will appear here once added.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              {/* Table Headers */}
-              <View style={styles.tableHeaderRow}>
-                <Text style={[styles.th, { flex: 1.2 }]}>DATE</Text>
-                <Text style={[styles.th, { flex: 1.4, textAlign: "center" }]}>AGE</Text>
-                <Text style={[styles.th, { flex: 1.6, textAlign: "center" }]}>FEED</Text>
-                <Text style={[styles.th, { flex: 1.2, textAlign: "right" }]}>
-                  MORTALITY
-                </Text>
+                  <Text style={styles.batchSubtitle}>
+                    {hasBatch
+                      ? `Active cycle · ${aliveBirds.toLocaleString()} birds alive`
+                      : "No active flock cycle"}
+                  </Text>
+                  {!hasBatch && (
+                    <TouchableOpacity
+                      onPress={() => (navigation as any).navigate("Inventories")}
+                      style={styles.startBatchBtn}>
+                      <Feather
+                        name="plus-circle"
+                        size={14}
+                        color={theme.colors.primary}
+                      />
+                      <Text style={styles.startBatchBtnText}>Start New Batch</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <View style={styles.dayPill}>
+                  <Text style={styles.dayPillBold}>
+                    Day {latestAge}{" "}
+                    <Text style={styles.dayPillMuted}>/ {targetCycleDays}</Text>
+                  </Text>
+                </View>
               </View>
 
-              {/* Table Rows */}
-              {recordsList.map((log: any, idx: number) => {
-                const mort = Number(log.mortalityCount) || 0;
-
-                return (
-                  <TouchableOpacity
-                    key={log.id || idx}
-                    style={[
-                      styles.tableRow,
-                      idx === recordsList.length - 1 && { borderBottomWidth: 0 },
-                    ]}
-                    onPress={() => setSelectedRecord(log)}
-                    activeOpacity={0.7}>
-                    <View style={{ flex: 1.2 }}>
-                      <Text style={styles.tdPrimary}>{formatDate(log.date)}</Text>
-                    </View>
-                    <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
-                      {log.birdAgeInDays ?? 0}
-                    </Text>
-                    <Text style={[styles.tdValue, { flex: 1.6, textAlign: "center" }]}>
-                      {log.feedConsumedBags ?? 0}
-                    </Text>
+              {/* Segmented Lifecycle Progress */}
+              <View style={styles.progressContainer}>
+                <View style={styles.progressLabelRow}>
+                  <Text style={styles.progressLabel}>CYCLE PROGRESS</Text>
+                  <Text style={styles.progressPercent}>{cyclePercent}%</Text>
+                </View>
+                <View style={styles.progressBarTrack}>
+                  <View style={[styles.progressBarFill, { width: `${cyclePercent}%` }]} />
+                </View>
+                {/* Industrial Phase Track */}
+                <View style={styles.phaseTrack}>
+                  <View style={[styles.phaseBlock, { flex: 7 }]}>
                     <Text
                       style={[
-                        styles.tdValue,
-                        {
-                          flex: 1.2,
-                          textAlign: "right",
-                          color: mort > 0 ? theme.colors.rose : theme.colors.textPrimary,
+                        styles.phaseText,
+                        latestAge <= 7 && {
+                          color: theme.colors.primary,
+                          fontWeight: "700",
                         },
                       ]}>
-                      {mort}
+                      Brood (1-7d)
                     </Text>
-
-                    <Feather
-                      name="edit-2"
-                      size={13}
-                      color={theme.colors.textMuted}
-                      style={{ marginLeft: 6 }}
-                    />
-                  </TouchableOpacity>
-                );
-              })}
+                  </View>
+                  <View style={[styles.phaseBlock, { flex: 21 }]}>
+                    <Text
+                      style={[
+                        styles.phaseText,
+                        { textAlign: "center" },
+                        latestAge > 7 &&
+                          latestAge <= 28 && {
+                            color: theme.colors.primary,
+                            fontWeight: "700",
+                          },
+                      ]}>
+                      Grower (8-28d)
+                    </Text>
+                  </View>
+                  <View style={[styles.phaseBlock, { flex: 14 }]}>
+                    <Text
+                      style={[
+                        styles.phaseText,
+                        { textAlign: "right" },
+                        latestAge > 28 && {
+                          color: theme.colors.primary,
+                          fontWeight: "700",
+                        },
+                      ]}>
+                      Finisher (29-42d)
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.progressFooterRow}>
+                  <View style={styles.timeRemainingRow}>
+                    <Feather name="clock" size={12} color={theme.colors.textMuted} />
+                    <Text style={styles.timeRemainingText}>
+                      {daysLeft} days until target harvest
+                    </Text>
+                  </View>
+                </View>
+              </View>
             </View>
-          )}
-        </View>
-        </>
+
+            {/* 2x2 Key Metrics Grid - Summary Cards */}
+            <View style={styles.grid}>
+              {summaryCards.map((card, idx) => (
+                <View
+                  key={idx}
+                  style={[
+                    styles.card,
+                    { borderLeftWidth: 3, borderLeftColor: card.iconColor },
+                  ]}>
+                  <View style={styles.cardHeader}>
+                    <Text style={styles.cardLabel}>{card.title.toUpperCase()}</Text>
+                  </View>
+                  <View style={styles.unitRow}>
+                    <Text style={styles.cardValue}>{card.value}</Text>
+                    {!!card.unit && <Text style={styles.unitText}>{card.unit}</Text>}
+                  </View>
+                  <View style={styles.cardSubtitleRowBetween}>
+                    <Text
+                      style={[
+                        styles.subtext,
+                        card.title === "Mortality" &&
+                          mortality > 0 && { color: "#dc2626", fontWeight: "600" },
+                        card.title === "Alive Birds" && {
+                          color: "#16a34a",
+                          fontWeight: "600",
+                        },
+                      ]}>
+                      {card.subtitle}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            {/* Recent Daily Logs Table */}
+            <View style={styles.tableCard}>
+              <View style={styles.tableCardHeader}>
+                <Text style={styles.tableCardTitle}>Recent Daily Logs</Text>
+                <View style={styles.countBadge}>
+                  <Text style={styles.countBadgeText}>{recordsList.length} Records</Text>
+                </View>
+              </View>
+
+              {/* Loading Indicator */}
+              {isLoadingRecords && !refreshing ? (
+                <TableRowsSkeleton rows={5} columns={4} />
+              ) : recordsList.length === 0 ? (
+                <View style={styles.emptyContainer}>
+                  <MaterialIcons
+                    name="edit-calendar"
+                    size={40}
+                    color={theme.colors.cardBorder}
+                  />
+                  <Text style={styles.emptyTitle}>No daily logs recorded</Text>
+                  <Text style={styles.emptySub}>
+                    Daily farm logs will appear here once added.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  {/* Table Headers */}
+                  <View style={styles.tableHeaderRow}>
+                    <Text style={[styles.th, { flex: 1.2 }]}>DATE</Text>
+                    <Text style={[styles.th, { flex: 1.4, textAlign: "center" }]}>
+                      AGE
+                    </Text>
+                    <Text style={[styles.th, { flex: 1.6, textAlign: "center" }]}>
+                      FEED
+                    </Text>
+                    <Text style={[styles.th, { flex: 1.2, textAlign: "right" }]}>
+                      MORTALITY
+                    </Text>
+                  </View>
+
+                  {/* Table Rows */}
+                  {recordsList.map((log: any, idx: number) => {
+                    const mort = Number(log.mortalityCount) || 0;
+
+                    return (
+                      <TouchableOpacity
+                        key={log.id || idx}
+                        style={[
+                          styles.tableRow,
+                          idx === recordsList.length - 1 && { borderBottomWidth: 0 },
+                        ]}
+                        onPress={() => setSelectedRecord(log)}
+                        activeOpacity={0.7}>
+                        <View style={{ flex: 1.2 }}>
+                          <Text style={styles.tdPrimary}>{formatDate(log.date)}</Text>
+                        </View>
+                        <Text
+                          style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
+                          {log.birdAgeInDays ?? 0}
+                        </Text>
+                        <Text
+                          style={[styles.tdValue, { flex: 1.6, textAlign: "center" }]}>
+                          {log.feedConsumedBags ?? 0}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.tdValue,
+                            {
+                              flex: 1.2,
+                              textAlign: "right",
+                              color:
+                                mort > 0 ? theme.colors.rose : theme.colors.textPrimary,
+                            },
+                          ]}>
+                          {mort}
+                        </Text>
+
+                        <Feather
+                          name="chevron-right"
+                          size={16}
+                          color={theme.colors.textMuted}
+                          style={{ marginLeft: 2 }}
+                        />
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </View>
+          </>
         )}
       </ScrollView>
 
@@ -404,6 +443,7 @@ export default function DashboardScreen() {
       <AddDailyRecordModal
         visible={isAddOpen}
         defaultAge={latestAge + 1}
+        defaultDate={nextRecordDate}
         onClose={() => setIsAddOpen(false)}
         onSuccess={() => {
           refetchDailyRecords();

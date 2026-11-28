@@ -22,6 +22,7 @@ interface AddDailyRecordModalProps {
   onClose: () => void;
   onSuccess: () => void;
   defaultAge?: number;
+  defaultDate?: string;
 }
 
 export default function AddDailyRecordModal({
@@ -29,11 +30,14 @@ export default function AddDailyRecordModal({
   onClose,
   onSuccess,
   defaultAge = 1,
+  defaultDate,
 }: AddDailyRecordModalProps) {
   const { theme, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(
+    () => defaultDate || new Date().toISOString().split("T")[0],
+  );
   const [birdAge, setBirdAge] = useState(String(defaultAge));
   const [feedConsumed, setFeedConsumed] = useState("");
   const [mortality, setMortality] = useState("");
@@ -42,9 +46,11 @@ export default function AddDailyRecordModal({
   useEffect(() => {
     if (visible) {
       setBirdAge(String(defaultAge));
-      setDate(new Date().toISOString().split("T")[0]);
+      setDate(defaultDate || new Date().toISOString().split("T")[0]);
+      setFeedConsumed("");
+      setMortality("");
     }
-  }, [visible, defaultAge]);
+  }, [visible, defaultAge, defaultDate]);
 
   const handleSubmit = async () => {
     if (!feedConsumed.trim() && !mortality.trim()) {
