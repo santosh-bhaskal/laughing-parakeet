@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Modal,
   StyleSheet,
@@ -9,12 +9,12 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-} from 'react-native';
-import { MaterialIcons, Feather } from '@expo/vector-icons';
-import { AppTheme } from '../../constants/theme';
-import { useAppTheme } from '../../context/ThemeContext';
-import { dailyRecordService } from '../../api/services';
-import DatePickerField from '../common/DatePickerField';
+} from "react-native";
+import { MaterialIcons, Feather } from "@expo/vector-icons";
+import { AppTheme } from "../../constants/theme";
+import { useAppTheme } from "../../context/ThemeContext";
+import { dailyRecordService } from "../../api/services";
+import DatePickerField from "../common/DatePickerField";
 
 interface EditDailyRecordModalProps {
   visible: boolean;
@@ -32,10 +32,10 @@ export default function EditDailyRecordModal({
   const { theme, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
-  const [date, setDate] = useState('');
-  const [birdAge, setBirdAge] = useState('');
-  const [feedConsumed, setFeedConsumed] = useState('');
-  const [mortality, setMortality] = useState('');
+  const [date, setDate] = useState("");
+  const [birdAge, setBirdAge] = useState("");
+  const [feedConsumed, setFeedConsumed] = useState("");
+  const [mortality, setMortality] = useState("");
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -43,16 +43,16 @@ export default function EditDailyRecordModal({
     if (record) {
       if (record.date) {
         try {
-          setDate(new Date(record.date).toISOString().split('T')[0]);
+          setDate(new Date(record.date).toISOString().split("T")[0]);
         } catch {
           setDate(String(record.date).substring(0, 10));
         }
       } else {
-        setDate(new Date().toISOString().split('T')[0]);
+        setDate(new Date().toISOString().split("T")[0]);
       }
-      setBirdAge(String(record.birdAgeInDays ?? ''));
-      setFeedConsumed(String(record.feedConsumedBags ?? ''));
-      setMortality(String(record.mortalityCount ?? ''));
+      setBirdAge(String(record.birdAgeInDays ?? ""));
+      setFeedConsumed(String(record.feedConsumedBags ?? ""));
+      setMortality(String(record.mortalityCount ?? ""));
     }
   }, [record]);
 
@@ -61,7 +61,9 @@ export default function EditDailyRecordModal({
     setLoading(true);
     try {
       const parsedDate = date.trim() ? new Date(date.trim()) : new Date();
-      const isoDate = isNaN(parsedDate.getTime()) ? (record.date || new Date().toISOString()) : parsedDate.toISOString();
+      const isoDate = isNaN(parsedDate.getTime())
+        ? record.date || new Date().toISOString()
+        : parsedDate.toISOString();
 
       await dailyRecordService.update(record.id, {
         date: isoDate,
@@ -69,12 +71,13 @@ export default function EditDailyRecordModal({
         feedConsumedBags: Number(feedConsumed) || 0,
         mortalityCount: Number(mortality) || 0,
       });
-      Alert.alert('Updated', 'Daily entry updated successfully.');
+      Alert.alert("Updated", "Daily entry updated successfully.");
       onSuccess();
       onClose();
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Failed to update record.';
-      Alert.alert('Error', msg);
+      const msg =
+        err.response?.data?.message || err.message || "Failed to update record.";
+      Alert.alert("Error", msg);
     } finally {
       setLoading(false);
     }
@@ -82,21 +85,22 @@ export default function EditDailyRecordModal({
 
   const handleDelete = () => {
     if (!record?.id) return;
-    Alert.alert('Delete Record', 'Are you sure you want to remove this daily entry?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert("Delete Record", "Are you sure you want to remove this daily entry?", [
+      { text: "Cancel", style: "cancel" },
       {
-        text: 'Delete',
-        style: 'destructive',
+        text: "Delete",
+        style: "destructive",
         onPress: async () => {
           setDeleting(true);
           try {
             await dailyRecordService.delete(record.id);
-            Alert.alert('Deleted', 'Daily record deleted.');
+            Alert.alert("Deleted", "Daily record deleted.");
             onSuccess();
             onClose();
           } catch (err: any) {
-            const msg = err.response?.data?.message || err.message || 'Failed to delete record.';
-            Alert.alert('Error', msg);
+            const msg =
+              err.response?.data?.message || err.message || "Failed to delete record.";
+            Alert.alert("Error", msg);
           } finally {
             setDeleting(false);
           }
@@ -115,7 +119,6 @@ export default function EditDailyRecordModal({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.titleRow}>
-              <MaterialIcons name="edit" size={20} color={theme.colors.primary} />
               <Text style={styles.title}>Edit Daily Record #{record?.id}</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
@@ -169,8 +172,7 @@ export default function EditDailyRecordModal({
                 style={[styles.deleteButton, deleting && styles.disabled]}
                 onPress={handleDelete}
                 disabled={deleting || loading}
-                activeOpacity={0.7}
-              >
+                activeOpacity={0.7}>
                 {deleting ? (
                   <ActivityIndicator size="small" color={theme.colors.rose} />
                 ) : (
@@ -185,8 +187,7 @@ export default function EditDailyRecordModal({
                 style={[styles.updateButton, loading && styles.disabled]}
                 onPress={handleUpdate}
                 disabled={loading || deleting}
-                activeOpacity={0.8}
-              >
+                activeOpacity={0.8}>
                 {loading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
@@ -205,8 +206,8 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(15, 23, 42, 0.6)',
-      justifyContent: 'flex-end',
+      backgroundColor: "rgba(15, 23, 42, 0.6)",
+      justifyContent: "flex-end",
     },
     container: {
       backgroundColor: theme.colors.surface,
@@ -223,7 +224,7 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       maxHeight: 520,
     },
     row: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 12,
     },
     dragHandle: {
@@ -231,23 +232,23 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       height: 4,
       borderRadius: 2,
       backgroundColor: theme.colors.cardBorder,
-      alignSelf: 'center',
+      alignSelf: "center",
       marginBottom: 8,
     },
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       paddingBottom: 4,
     },
     titleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
     },
     title: {
       fontSize: 17,
-      fontWeight: '800',
+      fontWeight: "800",
       color: theme.colors.textPrimary,
     },
     closeButton: {
@@ -263,7 +264,7 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     },
     label: {
       fontSize: 10,
-      fontWeight: '700',
+      fontWeight: "700",
       color: theme.colors.textMuted,
       letterSpacing: 0.6,
     },
@@ -276,18 +277,18 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
       fontSize: 15,
       color: theme.colors.textPrimary,
       backgroundColor: theme.colors.surfaceSubtle,
-      fontVariant: ['tabular-nums'],
+      fontVariant: ["tabular-nums"],
     },
     buttonRow: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 12,
       marginTop: 8,
     },
     deleteButton: {
       flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       gap: 6,
       backgroundColor: theme.colors.roseLight,
       borderWidth: 1,
@@ -298,25 +299,25 @@ const createStyles = (theme: AppTheme, isDark: boolean) =>
     deleteText: {
       color: theme.colors.rose,
       fontSize: 14,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     updateButton: {
       flex: 2,
       backgroundColor: theme.colors.primary,
       paddingVertical: 14,
       borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: '#166534',
+      alignItems: "center",
+      justifyContent: "center",
+      shadowColor: "#166534",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.15,
       shadowRadius: 4,
       elevation: 2,
     },
     updateText: {
-      color: '#fff',
+      color: "#fff",
       fontSize: 14,
-      fontWeight: '800',
+      fontWeight: "800",
     },
     disabled: {
       opacity: 0.6,

@@ -89,120 +89,154 @@ export default function StockOutScreen() {
           <>
             {/* Metric Cards Grid - Strictly 0 if no data */}
             <View style={styles.grid}>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>SESSIONS</Text>
-            <Text style={styles.metricValue}>{totalDispatches}</Text>
-            <Text style={styles.metricSub}>{mastersList.filter(m => m.status === 1 || Number(m.totalBirds) > 0).length} finalized</Text>
-          </View>
-
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>BIRDS SOLD</Text>
-            <Text style={styles.metricValue}>{totalBirdsSold.toLocaleString()}</Text>
-            <Text style={styles.metricSub}>Harvest count</Text>
-          </View>
-        </View>
-
-        <View style={styles.grid}>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>TOTAL WEIGHT</Text>
-            <Text style={styles.metricValue}>{totalWeightKg.toLocaleString()} kg</Text>
-            <Text style={styles.metricSub}>Gross net meat</Text>
-          </View>
-
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>AVG WEIGHT</Text>
-            <Text style={styles.metricValue}>{overallAvgWeight} kg</Text>
-            <Text style={styles.metricSub}>Per harvested bird</Text>
-          </View>
-        </View>
-
-        {/* Dispatches Table */}
-        <View style={styles.tableCard}>
-          <View style={styles.tableCardHeader}>
-            <Text style={styles.tableCardTitle}>Dispatch History</Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>{mastersList.length} Dispatches</Text>
-            </View>
-          </View>
-
-          {isLoading && !refreshing ? (
-            <TableRowsSkeleton rows={4} columns={4} />
-          ) : mastersList.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <MaterialIcons name="local-shipping" size={40} color={theme.colors.cardBorder} />
-              <Text style={styles.emptyTitle}>No harvest dispatches found</Text>
-              <Text style={styles.emptySub}>
-                Dispatched truck loads will show here once logged.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              {/* Table Header */}
-              <View style={styles.tableHeaderRow}>
-                <Text style={[styles.th, { flex: 2 }]}>DISPATCH #</Text>
-                <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>BIRDS</Text>
-                <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
-                  WEIGHT
+              <View style={styles.metricCard}>
+                <Text style={styles.metricLabel}>SESSIONS</Text>
+                <Text style={styles.metricValue}>{totalDispatches}</Text>
+                <Text style={styles.metricSub}>
+                  {
+                    mastersList.filter((m) => m.status === 1 || Number(m.totalBirds) > 0)
+                      .length
+                  }{" "}
+                  finalized
                 </Text>
-                <Text style={[styles.th, { flex: 1.5, textAlign: "right" }]}>AVG WT</Text>
               </View>
 
-              {mastersList.map((item: any, idx: number) => (
-                <TouchableOpacity
-                  key={item.id || idx}
-                  style={[
-                    styles.tableRow,
-                    idx === mastersList.length - 1 && { borderBottomWidth: 0 },
-                  ]}
-                  onPress={() => {
-                    setSelectedMaster(item);
-                    setIsDetailOpen(true);
-                  }}
-                  activeOpacity={0.7}>
-                  <View style={{ flex: 2 }}>
-                    <Text style={styles.tdPrimary}>
-                      Load #{item.stockOutNo || item.id}
-                    </Text>
-                    <Text style={styles.tdSub}>{formatDate(item.date)}</Text>
-                    <View style={(item.status === 1 || Number(item.totalBirds) > 0) ? styles.statusBadgeFinalized : styles.statusBadgeOpen}>
-                      <Text style={(item.status === 1 || Number(item.totalBirds) > 0) ? styles.statusTextFinalized : styles.statusTextOpen}>
-                        {(item.status === 1 || Number(item.totalBirds) > 0) ? "Finalized" : "Open"}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
-                    {Number(item.totalBirds) > 0 ? Number(item.totalBirds).toLocaleString() : "—"}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.tdValue,
-                      { flex: 1.4, textAlign: "center", color: theme.colors.primary },
-                    ]}>
-                    {Number(item.totalWeight) > 0 ? `${Number(item.totalWeight).toLocaleString()} kg` : "—"}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.tdValue,
-                      {
-                        flex: 1.4,
-                        textAlign: "right",
-                        color: theme.colors.primaryMedium,
-                      },
-                    ]}>
-                    {Number(item.avgWeight) > 0 ? `${item.avgWeight} kg` : "—"}
-                  </Text>
-                  <Feather
-                    name="chevron-right"
-                    size={16}
-                    color={theme.colors.textMuted}
-                    style={{ marginLeft: 2 }}
-                  />
-                </TouchableOpacity>
-              ))}
+              <View style={styles.metricCard}>
+                <Text style={styles.metricLabel}>BIRDS SOLD</Text>
+                <Text style={styles.metricValue}>{totalBirdsSold.toLocaleString()}</Text>
+                <Text style={styles.metricSub}>Harvest count</Text>
+              </View>
             </View>
-          )}
-        </View>
-        </>
+
+            <View style={styles.grid}>
+              <View style={styles.metricCard}>
+                <Text style={styles.metricLabel}>TOTAL WEIGHT</Text>
+                <Text style={styles.metricValue}>
+                  {totalWeightKg.toLocaleString()} kg
+                </Text>
+                <Text style={styles.metricSub}>Gross net meat</Text>
+              </View>
+
+              <View style={styles.metricCard}>
+                <Text style={styles.metricLabel}>AVG WEIGHT</Text>
+                <Text style={styles.metricValue}>{overallAvgWeight} kg</Text>
+                <Text style={styles.metricSub}>Per harvested bird</Text>
+              </View>
+            </View>
+
+            {/* Dispatches Table */}
+            <View style={styles.tableCard}>
+              <View style={styles.tableCardHeader}>
+                <Text style={styles.tableCardTitle}>Dispatch History</Text>
+                <View style={styles.countBadge}>
+                  <Text style={styles.countBadgeText}>
+                    {mastersList.length} Dispatches
+                  </Text>
+                </View>
+              </View>
+
+              {isLoading && !refreshing ? (
+                <TableRowsSkeleton rows={4} columns={4} />
+              ) : mastersList.length === 0 ? (
+                <View style={styles.emptyContainer}>
+                  <MaterialIcons
+                    name="local-shipping"
+                    size={40}
+                    color={theme.colors.cardBorder}
+                  />
+                  <Text style={styles.emptyTitle}>No harvest dispatches found</Text>
+                  <Text style={styles.emptySub}>
+                    Dispatched truck loads will show here once logged.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  {/* Table Header */}
+                  <View style={styles.tableHeaderRow}>
+                    <Text style={[styles.th, { flex: 2 }]}>DISPATCH #</Text>
+                    <Text style={[styles.th, { flex: 1, textAlign: "center" }]}>
+                      BIRDS
+                    </Text>
+                    <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
+                      WEIGHT
+                    </Text>
+                    <Text style={[styles.th, { flex: 1.5, textAlign: "right" }]}>
+                      AVG WT
+                    </Text>
+                  </View>
+
+                  {mastersList.map((item: any, idx: number) => (
+                    <TouchableOpacity
+                      key={item.id || idx}
+                      style={[
+                        styles.tableRow,
+                        idx === mastersList.length - 1 && { borderBottomWidth: 0 },
+                      ]}
+                      onPress={() => {
+                        setSelectedMaster(item);
+                        setIsDetailOpen(true);
+                      }}
+                      activeOpacity={0.7}>
+                      <View style={{ flex: 1.8 }}>
+                        <Text style={styles.tdPrimary}>
+                          Load #{item.stockOutNo || item.id}
+                        </Text>
+                        <Text style={styles.tdSub}>{formatDate(item.date)}</Text>
+                        <View
+                          style={
+                            item.status === 1 || Number(item.totalBirds) > 0
+                              ? styles.statusBadgeFinalized
+                              : styles.statusBadgeOpen
+                          }>
+                          <Text
+                            style={
+                              item.status === 1 || Number(item.totalBirds) > 0
+                                ? styles.statusTextFinalized
+                                : styles.statusTextOpen
+                            }>
+                            {item.status === 1 || Number(item.totalBirds) > 0
+                              ? "Finalized"
+                              : "Open"}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={[styles.tdValue, { flex: 1, textAlign: "center" }]}>
+                        {Number(item.totalBirds) > 0
+                          ? Number(item.totalBirds).toLocaleString()
+                          : "—"}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.tdValue,
+                          { flex: 1.4, textAlign: "center", color: theme.colors.primary },
+                        ]}>
+                        {Number(item.totalWeight) > 0
+                          ? `${Number(item.totalWeight).toLocaleString()} kg`
+                          : "—"}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.tdValue,
+                          {
+                            flex: 1.4,
+                            textAlign: "right",
+                            color: theme.colors.primaryMedium,
+                          },
+                        ]}>
+                        {Number(item.avgWeight) > 0 ? `${item.avgWeight} kg` : "—"}
+                      </Text>
+                      <Feather
+                        name="chevron-right"
+                        size={16}
+                        color={theme.colors.textMuted}
+                        style={{ marginLeft: 2 }}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          </>
         )}
       </ScrollView>
 

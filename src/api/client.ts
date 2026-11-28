@@ -8,8 +8,7 @@ const envMode = (process.env.EXPO_PUBLIC_ENVIRONMENT || "PROD").toUpperCase();
 export const DEFAULT_API_URL =
   envMode === "DEV"
     ? process.env.EXPO_PUBLIC_API_URL_DEV || "https://miffed-carl-cyclicly.ngrok-free.dev"
-    : process.env.EXPO_PUBLIC_API_URL_PROD ||
-      "https://miffed-carl-cyclicly.ngrok-free.dev";
+    : process.env.EXPO_PUBLIC_API_URL_PROD || "https://broilix-san-api.vercel.app";
 
 export const apiClient = axios.create({
   baseURL: `${DEFAULT_API_URL}/api`,

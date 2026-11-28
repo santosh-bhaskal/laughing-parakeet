@@ -147,188 +147,208 @@ export default function InventoriesScreen() {
             tintColor={theme.colors.primaryMedium}
           />
         }>
-        {(isBirdsLoading || isFeedLoading) && !birdsList.length && !feedList.length && !refreshing ? (
+        {(isBirdsLoading || isFeedLoading) &&
+        !birdsList.length &&
+        !feedList.length &&
+        !refreshing ? (
           <InventoriesSkeleton />
         ) : (
           <>
             {/* Metric Summary Cards */}
             {activeTab === "birds" ? (
-          <View style={styles.grid}>
-            <View style={styles.metricCard}>
-              <Text style={styles.metricLabel}>TOTAL HOUSED</Text>
-              <Text style={styles.metricValue}>{totalHousedBirds.toLocaleString()}</Text>
-              <Text style={styles.metricSub}>{birdsList.length} arrival batches</Text>
-            </View>
-            <View style={styles.metricCard}>
-              <Text style={styles.metricLabel}>BOX MORTALITY</Text>
-              <Text style={[styles.metricValue, { color: theme.colors.rose }]}>
-                {totalBoxMortality.toLocaleString()}
-              </Text>
-              <Text style={styles.metricSub}>
-                {totalHousedBirds > 0
-                  ? `${((totalBoxMortality / totalHousedBirds) * 100).toFixed(1)}% transit loss`
-                  : "Transit loss"}
-              </Text>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.grid}>
-            <View style={styles.metricCard}>
-              <Text style={styles.metricLabel}>ARRIVED BAGS</Text>
-              <Text style={styles.metricValue}>{totalFeedBags.toLocaleString()}</Text>
-              <Text style={styles.metricSub}>{feedList.length} shipments logged</Text>
-            </View>
-            <View style={styles.metricCard}>
-              <Text style={styles.metricLabel}>TOTAL FEED (KG)</Text>
-              <Text style={styles.metricValue}>
-                {(totalFeedBags * 50).toLocaleString()} kg
-              </Text>
-              <Text style={styles.metricSub}>50 kg/bag</Text>
-            </View>
-          </View>
-        )}
-
-        {/* Section List / Table */}
-        <View style={styles.tableCard}>
-          <View style={styles.tableCardHeader}>
-            <Text style={styles.tableCardTitle}>
-              {activeTab === "birds" ? "Bird Arrival Records" : "Feed Intake Shipments"}
-            </Text>
-            <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>
-                {activeTab === "birds"
-                  ? `${birdsList.length} Batches`
-                  : `${feedList.length} Deliveries`}
-              </Text>
-            </View>
-          </View>
-
-          {isLoading && !refreshing ? (
-            <TableRowsSkeleton rows={5} columns={4} />
-          ) : activeTab === "birds" ? (
-            birdsList.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <MaterialIcons name="egg" size={40} color={theme.colors.cardBorder} />
-                <Text style={styles.emptyTitle}>No bird arrivals logged</Text>
-                <Text style={styles.emptySub}>
-                  Arrival records will appear here once added.
-                </Text>
-              </View>
-            ) : (
-              <View>
-                {/* Table Header */}
-                <View style={styles.tableHeaderRow}>
-                  <Text style={[styles.th, { flex: 2 }]}>DATE</Text>
-                  <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
-                    ARRIVED
+              <View style={styles.grid}>
+                <View style={styles.metricCard}>
+                  <Text style={styles.metricLabel}>TOTAL HOUSED</Text>
+                  <Text style={styles.metricValue}>
+                    {totalHousedBirds.toLocaleString()}
                   </Text>
-                  <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
-                    HOUSED
+                  <Text style={styles.metricSub}>{birdsList.length} arrival batches</Text>
+                </View>
+                <View style={styles.metricCard}>
+                  <Text style={styles.metricLabel}>BOX MORTALITY</Text>
+                  <Text style={[styles.metricValue, { color: theme.colors.rose }]}>
+                    {totalBoxMortality.toLocaleString()}
                   </Text>
-                  <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>
-                    TRANSIT
+                  <Text style={styles.metricSub}>
+                    {totalHousedBirds > 0
+                      ? `${((totalBoxMortality / totalHousedBirds) * 100).toFixed(1)}% transit loss`
+                      : "Transit loss"}
                   </Text>
                 </View>
-                {birdsList.map((item: any, idx: number) => (
-                  <TouchableOpacity
-                    key={item.id || idx}
-                    style={[
-                      styles.tableRow,
-                      idx === birdsList.length - 1 && { borderBottomWidth: 0 },
-                    ]}
-                    onPress={() => {
-                      setSelectedRecord(item);
-                      setIsDetailModalOpen(true);
-                    }}
-                    activeOpacity={0.7}>
-                    <View style={{ flex: 2 }}>
-                      <Text style={styles.tdPrimary}>{formatDate(item.date)}</Text>
-                      <Text style={styles.tdSub}>Batch #{item.batchId || "-"}</Text>
-                    </View>
-                    <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
-                      {Number(item.birdsArrivedCount || 0).toLocaleString()}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tdValue,
-                        { flex: 1.4, textAlign: "center", color: theme.colors.primary },
-                      ]}>
-                      {Number(item.housedBirdCount || 0).toLocaleString()}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tdValue,
-                        { flex: 1, textAlign: "right", color: theme.colors.rose },
-                      ]}>
-                      {Number(item.boxMortalityCount || 0)}
-                    </Text>
-
-                    <Feather
-                      name="chevron-right"
-                      size={16}
-                      color={theme.colors.textMuted}
-                      style={{ marginLeft: 2 }}
-                    />
-                  </TouchableOpacity>
-                ))}
               </View>
-            )
-          ) : feedList.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <MaterialIcons name="inventory" size={40} color={theme.colors.cardBorder} />
-              <Text style={styles.emptyTitle}>No feed shipments logged</Text>
-              <Text style={styles.emptySub}>
-                Feed deliveries will appear here once recorded.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              {/* Table Header */}
-              <View style={styles.tableHeaderRow}>
-                <Text style={[styles.th, { flex: 2 }]}>DATE & FEED</Text>
-                <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>BAGS</Text>
-                <Text style={[styles.th, { flex: 2, textAlign: "right" }]}>DRIVER</Text>
-              </View>
-              {feedList.map((item: any, idx: number) => (
-                <TouchableOpacity
-                  key={item.id || idx}
-                  style={[
-                    styles.tableRow,
-                    idx === feedList.length - 1 && { borderBottomWidth: 0 },
-                  ]}
-                  onPress={() => {
-                    setSelectedRecord(item);
-                    setIsDetailModalOpen(true);
-                  }}
-                  activeOpacity={0.7}>
-                  <View style={{ flex: 2 }}>
-                    <Text style={styles.tdPrimary}>
-                      {item.feedName || "Standard Feed"}
-                    </Text>
-                    <Text style={styles.tdSub}>{formatDate(item.date)}</Text>
-                  </View>
-                  <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
-                    {Number(item.bagsArrivedCount || 0).toLocaleString()} bags
+            ) : (
+              <View style={styles.grid}>
+                <View style={styles.metricCard}>
+                  <Text style={styles.metricLabel}>ARRIVED BAGS</Text>
+                  <Text style={styles.metricValue}>{totalFeedBags.toLocaleString()}</Text>
+                  <Text style={styles.metricSub}>{feedList.length} shipments logged</Text>
+                </View>
+                <View style={styles.metricCard}>
+                  <Text style={styles.metricLabel}>TOTAL FEED (KG)</Text>
+                  <Text style={styles.metricValue}>
+                    {(totalFeedBags * 50).toLocaleString()} kg
                   </Text>
-                  <View style={{ flex: 1.8, alignItems: "flex-end" }}>
-                    <Text style={styles.tdDriver}>{item.driverName || "N/A"}</Text>
-                    {item.driverPhoneNumber && (
-                      <Text style={styles.tdSub}>{item.driverPhoneNumber}</Text>
-                    )}
-                  </View>
+                  <Text style={styles.metricSub}>50 kg/bag</Text>
+                </View>
+              </View>
+            )}
 
-                  <Feather
-                    name="chevron-right"
-                    size={16}
-                    color={theme.colors.textMuted}
-                    style={{ marginLeft: 2 }}
+            {/* Section List / Table */}
+            <View style={styles.tableCard}>
+              <View style={styles.tableCardHeader}>
+                <Text style={styles.tableCardTitle}>
+                  {activeTab === "birds"
+                    ? "Bird Arrival Records"
+                    : "Feed Intake Shipments"}
+                </Text>
+                <View style={styles.countBadge}>
+                  <Text style={styles.countBadgeText}>
+                    {activeTab === "birds"
+                      ? `${birdsList.length} Batches`
+                      : `${feedList.length} Deliveries`}
+                  </Text>
+                </View>
+              </View>
+
+              {isLoading && !refreshing ? (
+                <TableRowsSkeleton rows={5} columns={4} />
+              ) : activeTab === "birds" ? (
+                birdsList.length === 0 ? (
+                  <View style={styles.emptyContainer}>
+                    <MaterialIcons name="egg" size={40} color={theme.colors.cardBorder} />
+                    <Text style={styles.emptyTitle}>No bird arrivals logged</Text>
+                    <Text style={styles.emptySub}>
+                      Arrival records will appear here once added.
+                    </Text>
+                  </View>
+                ) : (
+                  <View>
+                    {/* Table Header */}
+                    <View style={styles.tableHeaderRow}>
+                      <Text style={[styles.th, { flex: 2 }]}>DATE</Text>
+                      <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
+                        ARRIVED
+                      </Text>
+                      <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
+                        HOUSED
+                      </Text>
+                      <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>
+                        MORT
+                      </Text>
+                    </View>
+                    {birdsList.map((item: any, idx: number) => (
+                      <TouchableOpacity
+                        key={item.id || idx}
+                        style={[
+                          styles.tableRow,
+                          idx === birdsList.length - 1 && { borderBottomWidth: 0 },
+                        ]}
+                        onPress={() => {
+                          setSelectedRecord(item);
+                          setIsDetailModalOpen(true);
+                        }}
+                        activeOpacity={0.7}>
+                        <View style={{ flex: 2 }}>
+                          <Text style={styles.tdPrimary}>{formatDate(item.date)}</Text>
+                          <Text style={styles.tdSub}>Batch #{item.batchId || "-"}</Text>
+                        </View>
+                        <Text
+                          style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
+                          {Number(item.birdsArrivedCount || 0).toLocaleString()}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.tdValue,
+                            {
+                              flex: 1.4,
+                              textAlign: "center",
+                              color: theme.colors.primary,
+                            },
+                          ]}>
+                          {Number(item.housedBirdCount || 0).toLocaleString()}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.tdValue,
+                            { flex: 1, textAlign: "right", color: theme.colors.rose },
+                          ]}>
+                          {Number(item.boxMortalityCount || 0)}
+                        </Text>
+
+                        <Feather
+                          name="chevron-right"
+                          size={16}
+                          color={theme.colors.textMuted}
+                          style={{ marginLeft: 2 }}
+                        />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )
+              ) : feedList.length === 0 ? (
+                <View style={styles.emptyContainer}>
+                  <MaterialIcons
+                    name="inventory"
+                    size={40}
+                    color={theme.colors.cardBorder}
                   />
-                </TouchableOpacity>
-              ))}
+                  <Text style={styles.emptyTitle}>No feed shipments logged</Text>
+                  <Text style={styles.emptySub}>
+                    Feed deliveries will appear here once recorded.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  {/* Table Header */}
+                  <View style={styles.tableHeaderRow}>
+                    <Text style={[styles.th, { flex: 2 }]}>DATE & FEED</Text>
+                    <Text style={[styles.th, { flex: 1.5, textAlign: "center" }]}>
+                      BAGS
+                    </Text>
+                    <Text style={[styles.th, { flex: 2, textAlign: "right" }]}>
+                      DRIVER
+                    </Text>
+                  </View>
+                  {feedList.map((item: any, idx: number) => (
+                    <TouchableOpacity
+                      key={item.id || idx}
+                      style={[
+                        styles.tableRow,
+                        idx === feedList.length - 1 && { borderBottomWidth: 0 },
+                      ]}
+                      onPress={() => {
+                        setSelectedRecord(item);
+                        setIsDetailModalOpen(true);
+                      }}
+                      activeOpacity={0.7}>
+                      <View style={{ flex: 2 }}>
+                        <Text style={styles.tdPrimary}>
+                          {item.feedName || "Standard Feed"}
+                        </Text>
+                        <Text style={styles.tdSub}>{formatDate(item.date)}</Text>
+                      </View>
+                      <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
+                        {Number(item.bagsArrivedCount || 0).toLocaleString()} bags
+                      </Text>
+                      <View style={{ flex: 1.8, alignItems: "flex-end" }}>
+                        <Text style={styles.tdDriver}>{item.driverName || "N/A"}</Text>
+                        {item.driverPhoneNumber && (
+                          <Text style={styles.tdSub}>{item.driverPhoneNumber}</Text>
+                        )}
+                      </View>
+
+                      <Feather
+                        name="chevron-right"
+                        size={16}
+                        color={theme.colors.textMuted}
+                        style={{ marginLeft: 2 }}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
             </View>
-          )}
-        </View>
-        </>
+          </>
         )}
       </ScrollView>
 
@@ -350,8 +370,8 @@ export default function InventoriesScreen() {
         onClose={() => setIsBirdModalOpen(false)}
         onSuccess={() => {
           refetchBirds();
-          queryClient.invalidateQueries({ queryKey: ['dashboard-telemetry'] });
-          queryClient.invalidateQueries({ queryKey: ['daily-records'] });
+          queryClient.invalidateQueries({ queryKey: ["dashboard-telemetry"] });
+          queryClient.invalidateQueries({ queryKey: ["daily-records"] });
         }}
       />
 
