@@ -695,11 +695,11 @@ export default function StockOutDetailModal({
                 </View>
 
                 {/* View Mode Footer Actions */}
-                {canSaveSession && (
+                {canSaveSession ? (
                   <TouchableOpacity
                     style={[
                       styles.primaryBtn,
-                      { marginBottom: 8 },
+                      { marginTop: 6 },
                       savingSession && styles.btnDisabled,
                     ]}
                     onPress={handleSaveSession}
@@ -716,46 +716,46 @@ export default function StockOutDetailModal({
                       </>
                     )}
                   </TouchableOpacity>
+                ) : (
+                  <View style={styles.footerRow}>
+                    <TouchableOpacity
+                      style={styles.deleteOutlineBtn}
+                      onPress={handleDelete}
+                      disabled={deleting}
+                      activeOpacity={0.8}>
+                      {deleting ? (
+                        <ActivityIndicator size="small" color={theme.colors.rose} />
+                      ) : (
+                        <>
+                          <Feather name="trash-2" size={15} color={theme.colors.rose} />
+                          <Text style={styles.deleteOutlineBtnText}>Delete</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.editOutlineBtn}
+                      onPress={() => {
+                        if (
+                          (Number(totalBirds) === 0 || !totalBirds) &&
+                          entriesList.length > 0
+                        ) {
+                          setTotalBirds(String(entriesBirds));
+                          setTotalWeight(String(entriesWeight));
+                          setAvgWeight(
+                            entriesBirds > 0
+                              ? (entriesWeight / entriesBirds).toFixed(2)
+                              : "0",
+                          );
+                        }
+                        setIsEditing(true);
+                      }}
+                      activeOpacity={0.8}>
+                      <Feather name="edit-2" size={15} color={theme.colors.primary} />
+                      <Text style={styles.editOutlineBtnText}>Edit</Text>
+                    </TouchableOpacity>
+                  </View>
                 )}
-
-                <View style={styles.footerRow}>
-                  <TouchableOpacity
-                    style={styles.deleteOutlineBtn}
-                    onPress={handleDelete}
-                    disabled={deleting}
-                    activeOpacity={0.8}>
-                    {deleting ? (
-                      <ActivityIndicator size="small" color={theme.colors.rose} />
-                    ) : (
-                      <>
-                        <Feather name="trash-2" size={15} color={theme.colors.rose} />
-                        <Text style={styles.deleteOutlineBtnText}>Delete</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.editOutlineBtn}
-                    onPress={() => {
-                      if (
-                        (Number(totalBirds) === 0 || !totalBirds) &&
-                        entriesList.length > 0
-                      ) {
-                        setTotalBirds(String(entriesBirds));
-                        setTotalWeight(String(entriesWeight));
-                        setAvgWeight(
-                          entriesBirds > 0
-                            ? (entriesWeight / entriesBirds).toFixed(2)
-                            : "0",
-                        );
-                      }
-                      setIsEditing(true);
-                    }}
-                    activeOpacity={0.8}>
-                    <Feather name="edit-2" size={15} color={theme.colors.primary} />
-                    <Text style={styles.editOutlineBtnText}>Edit</Text>
-                  </TouchableOpacity>
-                </View>
               </>
             )}
           </ScrollView>
