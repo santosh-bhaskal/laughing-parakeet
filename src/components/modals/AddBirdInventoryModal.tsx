@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons, Feather } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { AppTheme } from '../../constants/theme';
@@ -29,6 +30,7 @@ export default function AddBirdInventoryModal({
   onSuccess,
 }: AddBirdInventoryModalProps) {
   const { theme, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
@@ -128,7 +130,7 @@ export default function AddBirdInventoryModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           {/* Drag Handle */}
           <View style={styles.dragHandle} />
 

@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons, Feather } from '@expo/vector-icons';
 import { THEME } from '../../constants/theme';
 import { authService } from '../../api/services';
@@ -20,6 +21,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ visible, onClose, onSuccess }: AuthModalProps) {
+  const insets = useSafeAreaInsets();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,7 +57,7 @@ export default function AuthModal({ visible, onClose, onSuccess }: AuthModalProp
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           <View style={styles.dragHandle} />
 
           {/* Header */}

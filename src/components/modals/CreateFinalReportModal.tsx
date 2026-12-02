@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons, Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -28,6 +29,7 @@ export default function CreateFinalReportModal({
   onSuccess,
 }: CreateFinalReportModalProps) {
   const { theme, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
   const [activeBatchDbId, setActiveBatchDbId] = useState<number | null>(null);
@@ -168,7 +170,7 @@ export default function CreateFinalReportModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           <View style={styles.dragHandle} />
 
           {/* Header */}

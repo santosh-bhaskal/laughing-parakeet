@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons, Feather } from '@expo/vector-icons';
 import { AppTheme } from '../../constants/theme';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -31,6 +32,7 @@ export default function NotificationsModal({
   daysLeft,
 }: NotificationsModalProps) {
   const { theme, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
   const notifications: Array<{
@@ -101,7 +103,7 @@ export default function NotificationsModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           <View style={styles.dragHandle} />
 
           {/* Header */}

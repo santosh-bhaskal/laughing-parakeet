@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons, Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { AppTheme } from "../../constants/theme";
@@ -31,6 +32,7 @@ export default function StockOutDetailModal({
   onSuccess,
 }: StockOutDetailModalProps) {
   const { theme, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -305,7 +307,7 @@ export default function StockOutDetailModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom + 16, 24) }]}>
           {/* Bottom Sheet Drag Handle */}
           <View style={styles.dragHandle} />
 
