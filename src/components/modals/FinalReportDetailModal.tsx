@@ -112,23 +112,78 @@ export default function FinalReportDetailModal({
   const currentPayable = Number(report.totalAmountPayable || 0);
   const currentRearing = Number(report.totalRearingCharges || 0);
 
-  const handleUpdate = async () => {
+  // Live recalculation in Edit Mode from birdRate, feedRate, medicineCost, adminCost, stdCostPerKg
+  const editBirdRate = Number(birdRate) || 0;
+  const editFeedRate = Number(feedRate) || 0;
+  const editMedCost = Number(medicineCost) || 0;
+  const editAdminCost = Number(adminCost) || 0;
+  const editStdCost = Number(stdCostPerKg) || 80;
+  const editRearingStd = Number(report.rearingChargesStd || 13.13);
+
+  const calcBirdCost = totalBirds * editBirdRate;
+  const calcFeedCost = totalFeedKg * editFeedRate;
+  const calcGrossProductionCost = calcBirdCost + calcFeedCost + editMedCost + editAdminCost;
+  const calcNetCostPerKg =
+    totalBirdsWeight > 0 ? Number((calcGrossProductionCost / totalBirdsWeight).toFixed(2)) : 0;
+  const calcCostDiff = editStdCost - calcNetCostPerKg;
+  const calcIncentive = calcCostDiff > 0 ? Number((calcCostDiff * 0.1).toFixed(2)) : 0;
+  const calcRearingPerBird = Number((editRearingStd * avgBodyWeight + calcIncentive).toFixed(2));
+  const calcTotalPayable = Math.round(totalSoldBirds * calcRearingPerBird);
+
+  const recalcAmounts = (
+    nextBirdRate: string,
+    nextFeedRate: string,
+    nextMed: string,
+    nextAdmin: string,
+    nextStd: string,
+  ) => {
+    const bRate = Number(nextBirdRate) || 0;
+    const fRate = Number(nextFeedRate) || 0;
+    const mCost = Number(nextMed) || 0;
+    const aCost = Number(nextAdmin) || 0;
+    const sCost = Number(nextStd) || 80;
+    const gross = totalBirds * bRate + totalFeedKg * fRate + mCost + aCost;
+    const netPerKg = totalBirdsWeight > 0 ? gross / totalBirdsWeight : 0;
+    const diff = sCost - netPerKg;
+    const inc = diff > 0 ? Number((diff * 0.1).toFixed(2)) : 0;
+    const perBird = Number((editRearingStd * avgBodyWeight + inc).toFixed(2));
+    const payable = Math.round(totalSoldBirds * perBird);
+    setTotalRearingCharges(String(payable));
+    setTotalAmountPayable(String(payable));
+  };
+
+  const isBatchCompleted = report.batch?.status === 1;
+
+  const handleUpdate = async (shouldFinalize: boolean) => {
     if (!record?.id) return;
     setSubmitting(true);
     try {
       const payload = {
-        ...report,
-        birdRate: Number(birdRate) || report.birdRate || 0,
-        feedRate: Number(feedRate) || report.feedRate || 0,
-        medicineCost: Number(medicineCost) || report.medicineCost || 0,
-        adminCost: Number(adminCost) || report.adminCost || 0,
-        stdCostPerKg: Number(stdCostPerKg) || report.stdCostPerKg || 0,
-        totalRearingCharges: Number(totalRearingCharges) || currentRearing,
-        totalAmountPayable: Number(totalAmountPayable) || currentPayable,
+        birdRate: editBirdRate,
+        birdCost: calcBirdCost,
+        chicksCost: calcBirdCost,
+        feedRate: editFeedRate,
+        feedCost: calcFeedCost,
+        medicineCost: editMedCost,
+        adminCost: editAdminCost,
+        grossProductionCost: calcGrossProductionCost,
+        netCostPerKg: calcNetCostPerKg,
+        stdCostPerKg: editStdCost,
+        rearingChargesStd: editRearingStd,
+        productionCostIncentive: calcIncentive,
+        rearingChargesPerBird: calcRearingPerBird,
+        totalRearingCharges: Number(totalRearingCharges) || calcTotalPayable,
+        totalAmountPayable: Number(totalAmountPayable) || calcTotalPayable,
+        finalize: shouldFinalize,
       };
 
       await finalReportService.update(record.id, payload);
-      Alert.alert('Updated', 'Final settlement statement updated successfully.');
+      Alert.alert(
+        shouldFinalize ? 'Finalized' : 'Saved',
+        shouldFinalize
+          ? 'Settlement finalized and batch marked as completed.'
+          : 'Settlement statement saved successfully.',
+      );
       setIsEditing(false);
       onSuccess?.();
       onClose();
@@ -207,7 +262,10 @@ export default function FinalReportDetailModal({
                     <TextInput
                       style={styles.input}
                       value={birdRate}
-                      onChangeText={setBirdRate}
+                      onChangeText={(val) => {
+                        setBirdRate(val);
+                        recalcAmounts(val, feedRate, medicineCost, adminCost, stdCostPerKg);
+                      }}
                       placeholder="e.g. 38"
                       keyboardType="numeric"
                       placeholderTextColor={theme.colors.textMuted}
@@ -218,7 +276,10 @@ export default function FinalReportDetailModal({
                     <TextInput
                       style={styles.input}
                       value={feedRate}
-                      onChangeText={setFeedRate}
+                      onChangeText={(val) => {
+                        setFeedRate(val);
+                        recalcAmounts(birdRate, val, medicineCost, adminCost, stdCostPerKg);
+                      }}
                       placeholder="e.g. 42"
                       keyboardType="numeric"
                       placeholderTextColor={theme.colors.textMuted}
@@ -232,7 +293,10 @@ export default function FinalReportDetailModal({
                     <TextInput
                       style={styles.input}
                       value={medicineCost}
-                      onChangeText={setMedicineCost}
+                      onChangeText={(val) => {
+                        setMedicineCost(val);
+                        recalcAmounts(birdRate, feedRate, val, adminCost, stdCostPerKg);
+                      }}
                       placeholder="Medicine ₹"
                       keyboardType="numeric"
                       placeholderTextColor={theme.colors.textMuted}
@@ -243,7 +307,10 @@ export default function FinalReportDetailModal({
                     <TextInput
                       style={styles.input}
                       value={adminCost}
-                      onChangeText={setAdminCost}
+                      onChangeText={(val) => {
+                        setAdminCost(val);
+                        recalcAmounts(birdRate, feedRate, medicineCost, val, stdCostPerKg);
+                      }}
                       placeholder="Admin ₹"
                       keyboardType="numeric"
                       placeholderTextColor={theme.colors.textMuted}
@@ -256,11 +323,33 @@ export default function FinalReportDetailModal({
                   <TextInput
                     style={styles.input}
                     value={stdCostPerKg}
-                    onChangeText={setStdCostPerKg}
+                    onChangeText={(val) => {
+                      setStdCostPerKg(val);
+                      recalcAmounts(birdRate, feedRate, medicineCost, adminCost, val);
+                    }}
                     placeholder="e.g. 95"
                     keyboardType="numeric"
                     placeholderTextColor={theme.colors.textMuted}
                   />
+                </View>
+
+                {/* Live Recalculated Cost Preview */}
+                <View style={[styles.sectionCard, { marginBottom: 4 }]}>
+                  <Text style={styles.sectionHeader}>Recalculated Cost Summary</Text>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Gross Production Cost</Text>
+                    <Text style={styles.detailValueBold}>
+                      ₹{Math.round(calcGrossProductionCost).toLocaleString()}
+                    </Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Net Cost / kg</Text>
+                    <Text style={styles.detailValueBold}>₹{calcNetCostPerKg} / kg</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Rearing / Bird</Text>
+                    <Text style={styles.detailValue}>₹{calcRearingPerBird}</Text>
+                  </View>
                 </View>
 
                 <View style={styles.inputRow}>
@@ -290,21 +379,66 @@ export default function FinalReportDetailModal({
 
                 {/* Edit Action Buttons */}
                 <View style={styles.buttonStack}>
-                  <TouchableOpacity
-                    style={[styles.primaryBtn, submitting && styles.btnDisabled]}
-                    onPress={handleUpdate}
-                    disabled={submitting || deleting}
-                    activeOpacity={0.8}
-                  >
-                    {submitting ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
-                    ) : (
-                      <>
-                        <Feather name="check" size={16} color="#ffffff" />
-                        <Text style={styles.primaryBtnText}>Save Settlement</Text>
-                      </>
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <TouchableOpacity
+                      style={[
+                        styles.primaryBtn,
+                        {
+                          flex: 1,
+                          backgroundColor: isBatchCompleted
+                            ? theme.colors.primary
+                            : theme.colors.primaryLight,
+                          borderWidth: isBatchCompleted ? 0 : 1.5,
+                          borderColor: theme.colors.primary,
+                        },
+                        submitting && styles.btnDisabled,
+                      ]}
+                      onPress={() => handleUpdate(false)}
+                      disabled={submitting || deleting}
+                      activeOpacity={0.8}
+                    >
+                      {submitting ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={isBatchCompleted ? '#ffffff' : theme.colors.primary}
+                        />
+                      ) : (
+                        <>
+                          <Feather
+                            name="check"
+                            size={16}
+                            color={isBatchCompleted ? '#ffffff' : theme.colors.primary}
+                          />
+                          <Text
+                            style={[
+                              styles.primaryBtnText,
+                              !isBatchCompleted && { color: theme.colors.primary },
+                            ]}
+                          >
+                            Save
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+
+                    {!isBatchCompleted && (
+                      <TouchableOpacity
+                        style={[styles.primaryBtn, { flex: 1 }, submitting && styles.btnDisabled]}
+                        onPress={() => handleUpdate(true)}
+                        disabled={submitting || deleting}
+                        activeOpacity={0.8}
+                      >
+                        {submitting ? (
+                          <ActivityIndicator size="small" color="#ffffff" />
+                        ) : (
+                          <>
+                            <Feather name="lock" size={15} color="#ffffff" />
+                            <Text style={styles.primaryBtnText}>Finalize</Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
                     )}
-                  </TouchableOpacity>
+                  </View>
 
                   <View style={styles.editSecondaryRow}>
                     <TouchableOpacity

@@ -47,7 +47,8 @@ export default function CreateFinalReportModal({
   const [medicineCost, setMedicineCost] = useState('0');
   const [adminCost, setAdminCost] = useState('0');
   const [stdCostPerKg, setStdCostPerKg] = useState('80');
-  const [loading, setLoading] = useState(false);
+  const [loadingMode, setLoadingMode] = useState<'save' | 'finalize' | null>(null);
+  const loading = loadingMode !== null;
 
   useEffect(() => {
     if (visible) {
@@ -113,7 +114,7 @@ export default function CreateFinalReportModal({
 
   const totalAmountPayable = Math.round(numSoldBirds * Number(rearingChargesPerBird));
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (shouldFinalize: boolean) => {
     if (!activeBatchDbId) {
       Alert.alert(
         'No Active Batch',
@@ -122,7 +123,7 @@ export default function CreateFinalReportModal({
       return;
     }
 
-    setLoading(true);
+    setLoadingMode(shouldFinalize ? 'finalize' : 'save');
     try {
       await finalReportService.create({
         batchId: activeBatchDbId || Number(batchId) || 1,
@@ -149,11 +150,14 @@ export default function CreateFinalReportModal({
         rearingChargesPerBird: Number(rearingChargesPerBird),
         totalRearingCharges: totalAmountPayable,
         totalAmountPayable: totalAmountPayable,
+        finalize: shouldFinalize,
       });
 
       Alert.alert(
-        'Settlement Finalized',
-        `Batch #${batchId} has been successfully settled and marked as complete.\n\nNet Payable: ₹${totalAmountPayable.toLocaleString()}`
+        shouldFinalize ? 'Settlement Finalized' : 'Settlement Saved',
+        shouldFinalize
+          ? `Batch #${batchId} has been successfully settled and marked as complete.\n\nNet Payable: ₹${totalAmountPayable.toLocaleString()}`
+          : `Batch #${batchId} settlement draft saved.\n\nGross Cost: ₹${Math.round(grossProductionCost).toLocaleString()} · Net Payable: ₹${totalAmountPayable.toLocaleString()}`
       );
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onSuccess();
@@ -163,7 +167,7 @@ export default function CreateFinalReportModal({
       const msg = err.response?.data?.message || err.message || 'Failed to create final settlement.';
       Alert.alert('Error', msg);
     } finally {
-      setLoading(false);
+      setLoadingMode(null);
     }
   };
 
@@ -379,17 +383,42 @@ export default function CreateFinalReportModal({
               </View>
             </View>
 
-            <TouchableOpacity
-              style={[styles.submitButton, loading && styles.disabled]}
-              onPress={handleSubmit}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text style={styles.submitText}>Save & Finalize Settlement</Text>
-              )}
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                style={[
+                  styles.submitButton,
+                  {
+                    flex: 1,
+                    backgroundColor: theme.colors.primaryLight,
+                    borderWidth: 1.5,
+                    borderColor: theme.colors.primary,
+                  },
+                  loading && styles.disabled,
+                ]}
+                onPress={() => handleSubmit(false)}
+                disabled={loading}
+              >
+                {loadingMode === 'save' ? (
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                ) : (
+                  <Text style={[styles.submitText, { color: theme.colors.primary }]}>
+                    Save
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.submitButton, { flex: 1 }, loading && styles.disabled]}
+                onPress={() => handleSubmit(true)}
+                disabled={loading}
+              >
+                {loadingMode === 'finalize' ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.submitText}>Finalize</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </ScrollView>
         </View>
       </View>
