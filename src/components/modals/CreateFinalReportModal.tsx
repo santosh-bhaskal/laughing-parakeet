@@ -342,12 +342,32 @@ export default function CreateFinalReportModal({
             {/* Derived Settlement Summary Banner */}
             <View style={styles.resultCard}>
               <View style={styles.summaryRow}>
+                <Text style={styles.resLabel}>CHICK COST ({numTotalBirds.toLocaleString()} × ₹{numBirdRate}):</Text>
+                <Text style={styles.resVal}>₹{Math.round(birdCost).toLocaleString()}</Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={styles.resLabel}>FEED COST ({totalFeedKg.toLocaleString()} kg × ₹{numFeedRate}):</Text>
+                <Text style={styles.resVal}>₹{Math.round(feedCost).toLocaleString()}</Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={styles.resLabel}>MEDICINE + ADMIN:</Text>
+                <Text style={styles.resVal}>₹{Math.round(numMed + numAdmin).toLocaleString()}</Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={styles.resLabel}>GROSS PRODUCTION COST:</Text>
+                <Text style={styles.resVal}>₹{Math.round(grossProductionCost).toLocaleString()}</Text>
+              </View>
+              <View style={styles.summaryRow}>
                 <Text style={styles.resLabel}>AVG BODY WEIGHT:</Text>
                 <Text style={styles.resVal}>{avgBodyWeight} kg</Text>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.resLabel}>NET COST / KG:</Text>
+                <Text style={styles.resLabel}>NET COST / KG (STD ₹{numStdCost}):</Text>
                 <Text style={styles.resVal}>₹{netCostPerKg}</Text>
+              </View>
+              <View style={styles.summaryRow}>
+                <Text style={styles.resLabel}>INCENTIVE / KG:</Text>
+                <Text style={styles.resVal}>+₹{productionCostIncentive}</Text>
               </View>
               <View style={styles.summaryRow}>
                 <Text style={styles.resLabel}>REARING / BIRD:</Text>

@@ -55,6 +55,16 @@ export default function ReportsScreen() {
     (sum, r) => sum + (Number(r.totalAmountPayable) || 0),
     0,
   );
+  const totalProductionCost = reportsList.reduce(
+    (sum, r) => sum + (Number(r.grossProductionCost) || 0),
+    0,
+  );
+  const totalSoldWeight = reportsList.reduce(
+    (sum, r) => sum + (Number(r.totalBirdsWeight) || 0),
+    0,
+  );
+  const avgProductionCostPerKg =
+    totalSoldWeight > 0 ? (totalProductionCost / totalSoldWeight).toFixed(2) : "0";
 
   const formatDate = (rawDate: string) => {
     try {
@@ -107,11 +117,11 @@ export default function ReportsScreen() {
 
         <View style={styles.grid}>
           <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>REARING CHARGES</Text>
+            <Text style={styles.metricLabel}>PRODUCTION COST</Text>
             <Text style={styles.metricValue}>
-              ₹{Math.round(totalRearingCharges).toLocaleString()}
+              ₹{Math.round(totalProductionCost).toLocaleString()}
             </Text>
-            <Text style={styles.metricSub}>Grower compensation</Text>
+            <Text style={styles.metricSub}>Avg ₹{avgProductionCostPerKg} / kg</Text>
           </View>
 
           <View style={styles.metricCard}>
@@ -119,7 +129,9 @@ export default function ReportsScreen() {
             <Text style={[styles.metricValue, { color: theme.colors.primary }]}>
               ₹{Math.round(totalAmountPayable).toLocaleString()}
             </Text>
-            <Text style={styles.metricSub}>Disbursed payout</Text>
+            <Text style={styles.metricSub}>
+              Rearing: ₹{Math.round(totalRearingCharges).toLocaleString()}
+            </Text>
           </View>
         </View>
 
@@ -179,6 +191,11 @@ export default function ReportsScreen() {
                     <Text style={styles.tdSub}>
                       {item.startDate ? formatDate(item.startDate) : "—"} → {formatDate(item.endDate || item.startDate)}
                     </Text>
+                    {Number(item.netCostPerKg) > 0 && (
+                      <Text style={styles.tdSub}>
+                        Cost: ₹{Number(item.netCostPerKg).toFixed(2)}/kg
+                      </Text>
+                    )}
                   </View>
                   <Text style={[styles.tdValue, { flex: 1.4, textAlign: "center" }]}>
                     {Number(item.totalSoldBirds || 0).toLocaleString()}
@@ -194,13 +211,16 @@ export default function ReportsScreen() {
                     ]}>
                     {item.avgBodyWeight || "0"} kg
                   </Text>
-                  <Text
-                    style={[
-                      styles.tdValue,
-                      { flex: 1.8, textAlign: "right", color: theme.colors.primary },
-                    ]}>
-                    ₹{Math.round(Number(item.totalAmountPayable || 0)).toLocaleString()}
-                  </Text>
+                  <View style={{ flex: 1.8, alignItems: "flex-end" }}>
+                    <Text style={[styles.tdValue, { color: theme.colors.primary }]}>
+                      ₹{Math.round(Number(item.totalAmountPayable || 0)).toLocaleString()}
+                    </Text>
+                    {Number(item.grossProductionCost) > 0 && (
+                      <Text style={styles.tdSub}>
+                        ₹{Math.round(Number(item.grossProductionCost)).toLocaleString()}
+                      </Text>
+                    )}
+                  </View>
 
                   <Feather
                     name="chevron-right"
