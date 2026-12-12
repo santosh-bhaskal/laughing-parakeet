@@ -95,24 +95,22 @@ export default function CreateFinalReportModal({
 
   const numSoldBirds = Number(soldBirds) || 0;
   const numSoldWeight = Number(soldWeight) || 0;
-  const avgBodyWeight = numSoldBirds > 0 ? (numSoldWeight / numSoldBirds).toFixed(2) : '0';
+  const avgBodyWeight =
+    numSoldBirds > 0 ? Number((numSoldWeight / numSoldBirds).toFixed(2)) : 0;
 
   const numMed = Number(medicineCost) || 0;
   const numAdmin = Number(adminCost) || 0;
 
   const grossProductionCost = birdCost + feedCost + numMed + numAdmin;
-  const netCostPerKg = numSoldWeight > 0 ? (grossProductionCost / numSoldWeight).toFixed(2) : '0';
+  const rawNetCostPerKg = numSoldWeight > 0 ? grossProductionCost / numSoldWeight : 0;
+  const netCostPerKg = Number(rawNetCostPerKg.toFixed(2));
 
   const numStdCost = Number(stdCostPerKg) || 80;
-  const costDiff = numStdCost - Number(netCostPerKg);
-  const productionCostIncentive = costDiff > 0 ? (costDiff * 0.1).toFixed(2) : '0';
-  const rearingChargesStd = 13.13;
-  const rearingChargesPerBird = (
-    rearingChargesStd * Number(avgBodyWeight) +
-    Number(productionCostIncentive)
-  ).toFixed(2);
+  const productionCostIncentive = Number(((numStdCost - rawNetCostPerKg) / 2).toFixed(2));
+  const rearingChargesStd = Number((productionCostIncentive + 6.5).toFixed(2));
+  const rearingChargesPerBird = Number((rearingChargesStd * avgBodyWeight).toFixed(2));
 
-  const totalAmountPayable = Math.round(numSoldBirds * Number(rearingChargesPerBird));
+  const totalAmountPayable = Number((rearingChargesStd * numSoldWeight).toFixed(2));
 
   const handleSubmit = async (shouldFinalize: boolean) => {
     if (!activeBatchDbId) {
@@ -370,8 +368,8 @@ export default function CreateFinalReportModal({
                 <Text style={styles.resVal}>₹{netCostPerKg}</Text>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.resLabel}>INCENTIVE / KG:</Text>
-                <Text style={styles.resVal}>+₹{productionCostIncentive}</Text>
+                <Text style={styles.resLabel}>INCENTIVE (STD 6.50 + {productionCostIncentive}):</Text>
+                <Text style={styles.resVal}>₹{rearingChargesStd} / kg</Text>
               </View>
               <View style={styles.summaryRow}>
                 <Text style={styles.resLabel}>REARING / BIRD:</Text>

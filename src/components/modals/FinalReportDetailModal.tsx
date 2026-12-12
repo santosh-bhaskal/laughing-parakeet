@@ -112,23 +112,22 @@ export default function FinalReportDetailModal({
   const currentPayable = Number(report.totalAmountPayable || 0);
   const currentRearing = Number(report.totalRearingCharges || 0);
 
-  // Live recalculation in Edit Mode from birdRate, feedRate, medicineCost, adminCost, stdCostPerKg
+  // Live recalculation in Edit Mode matching poultry-web FinalReportForm
   const editBirdRate = Number(birdRate) || 0;
   const editFeedRate = Number(feedRate) || 0;
   const editMedCost = Number(medicineCost) || 0;
   const editAdminCost = Number(adminCost) || 0;
   const editStdCost = Number(stdCostPerKg) || 80;
-  const editRearingStd = Number(report.rearingChargesStd || 13.13);
 
   const calcBirdCost = totalBirds * editBirdRate;
   const calcFeedCost = totalFeedKg * editFeedRate;
   const calcGrossProductionCost = calcBirdCost + calcFeedCost + editMedCost + editAdminCost;
-  const calcNetCostPerKg =
-    totalBirdsWeight > 0 ? Number((calcGrossProductionCost / totalBirdsWeight).toFixed(2)) : 0;
-  const calcCostDiff = editStdCost - calcNetCostPerKg;
-  const calcIncentive = calcCostDiff > 0 ? Number((calcCostDiff * 0.1).toFixed(2)) : 0;
-  const calcRearingPerBird = Number((editRearingStd * avgBodyWeight + calcIncentive).toFixed(2));
-  const calcTotalPayable = Math.round(totalSoldBirds * calcRearingPerBird);
+  const rawCalcNetCostPerKg = totalBirdsWeight > 0 ? calcGrossProductionCost / totalBirdsWeight : 0;
+  const calcNetCostPerKg = Number(rawCalcNetCostPerKg.toFixed(2));
+  const calcIncentive = Number(((editStdCost - rawCalcNetCostPerKg) / 2).toFixed(2));
+  const calcRearingStd = Number((calcIncentive + 6.5).toFixed(2));
+  const calcRearingPerBird = Number((calcRearingStd * avgBodyWeight).toFixed(2));
+  const calcTotalPayable = Number((calcRearingStd * totalBirdsWeight).toFixed(2));
 
   const recalcAmounts = (
     nextBirdRate: string,
@@ -144,10 +143,9 @@ export default function FinalReportDetailModal({
     const sCost = Number(nextStd) || 80;
     const gross = totalBirds * bRate + totalFeedKg * fRate + mCost + aCost;
     const netPerKg = totalBirdsWeight > 0 ? gross / totalBirdsWeight : 0;
-    const diff = sCost - netPerKg;
-    const inc = diff > 0 ? Number((diff * 0.1).toFixed(2)) : 0;
-    const perBird = Number((editRearingStd * avgBodyWeight + inc).toFixed(2));
-    const payable = Math.round(totalSoldBirds * perBird);
+    const inc = Number(((sCost - netPerKg) / 2).toFixed(2));
+    const rearingStd = Number((inc + 6.5).toFixed(2));
+    const payable = Number((rearingStd * totalBirdsWeight).toFixed(2));
     setTotalRearingCharges(String(payable));
     setTotalAmountPayable(String(payable));
   };
@@ -169,7 +167,7 @@ export default function FinalReportDetailModal({
         grossProductionCost: calcGrossProductionCost,
         netCostPerKg: calcNetCostPerKg,
         stdCostPerKg: editStdCost,
-        rearingChargesStd: editRearingStd,
+        rearingChargesStd: calcRearingStd,
         productionCostIncentive: calcIncentive,
         rearingChargesPerBird: calcRearingPerBird,
         totalRearingCharges: Number(totalRearingCharges) || calcTotalPayable,
@@ -337,6 +335,12 @@ export default function FinalReportDetailModal({
                 <View style={[styles.sectionCard, { marginBottom: 4 }]}>
                   <Text style={styles.sectionHeader}>Recalculated Cost Summary</Text>
                   <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Chicks + Feed Cost</Text>
+                    <Text style={styles.detailValue}>
+                      ₹{Math.round(calcBirdCost).toLocaleString()} + ₹{Math.round(calcFeedCost).toLocaleString()}
+                    </Text>
+                  </View>
+                  <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Gross Production Cost</Text>
                     <Text style={styles.detailValueBold}>
                       ₹{Math.round(calcGrossProductionCost).toLocaleString()}
@@ -345,6 +349,16 @@ export default function FinalReportDetailModal({
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Net Cost / kg</Text>
                     <Text style={styles.detailValueBold}>₹{calcNetCostPerKg} / kg</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Prod. Cost Incentive</Text>
+                    <Text style={[styles.detailValueBold, { color: theme.colors.primary }]}>
+                      {calcIncentive >= 0 ? `+₹${calcIncentive}` : `-₹${Math.abs(calcIncentive)}`} / kg
+                    </Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Rearing Rate (Std 6.50 + Inc)</Text>
+                    <Text style={styles.detailValueBold}>₹{calcRearingStd} / kg</Text>
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Rearing / Bird</Text>
