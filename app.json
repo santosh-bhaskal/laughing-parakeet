@@ -48,7 +48,8 @@
           "imageWidth": 260
         }
       ],
-      "expo-font"
+      "expo-font",
+      "@react-native-google-signin/google-signin"
     ],
     "owner": "sanxcodes-team",
     "extra": {

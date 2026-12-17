@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -12,6 +12,12 @@ import {
   Platform,
   Image,
 } from "react-native";
+import {
+  GoogleSignin,
+  isSuccessResponse,
+  isErrorWithCode,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
 import { MaterialIcons, Feather, AntDesign } from "@expo/vector-icons";
 import { AppTheme } from "../constants/theme";
 import { useAppTheme } from "../context/ThemeContext";
@@ -21,7 +27,19 @@ import { DEFAULT_API_URL, updateApiBaseUrl, apiClient } from "../api/client";
 export default function LoginScreen() {
   const { theme, isDark } = useAppTheme();
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
-  const { login, signup } = useAuth();
+  const { login, signup, googleAuth } = useAuth();
+
+  const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
+  useEffect(() => {
+    if (googleWebClientId) {
+      GoogleSignin.configure({
+        webClientId: googleWebClientId,
+        ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}),
+      });
+    }
+  }, [googleWebClientId, googleIosClientId]);
 
   const [isLogin, setIsLogin] = useState(true);
 
@@ -128,12 +146,59 @@ export default function LoginScreen() {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    Alert.alert(
-      "Google Sign-In",
-      "Google OAuth can be connected with your workspace credentials. Please use your standard farm credentials for direct mobile access.",
-      [{ text: "OK" }],
-    );
+  const handleGoogleSignIn = async () => {
+    if (!googleWebClientId) {
+      Alert.alert(
+        "Google Sign-In Not Configured",
+        "Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in your mobile .env file and rebuild the app.",
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const response = await GoogleSignin.signIn();
+
+      if (!isSuccessResponse(response)) {
+        return;
+      }
+
+      const idToken = response.data.idToken;
+      if (!idToken) {
+        Alert.alert(
+          "Google Sign-In Failed",
+          "Could not retrieve a Google ID token. Verify your Web Client ID configuration.",
+        );
+        return;
+      }
+
+      await googleAuth(idToken);
+    } catch (err: any) {
+      if (isErrorWithCode(err)) {
+        if (
+          err.code === statusCodes.SIGN_IN_CANCELLED ||
+          err.code === statusCodes.IN_PROGRESS
+        ) {
+          return;
+        }
+        if (err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+          Alert.alert(
+            "Google Play Services Unavailable",
+            "Google Play Services is not available or needs to be updated on this device.",
+          );
+          return;
+        }
+      }
+
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Google authentication failed. Please try again.";
+      Alert.alert("Google Sign-In Failed", msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -290,6 +355,7 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   style={styles.googlePillBtn}
                   onPress={handleGoogleSignIn}
+                  disabled={loading}
                   activeOpacity={0.85}>
                   <AntDesign
                     name="google"
@@ -536,10 +602,11 @@ export default function LoginScreen() {
                   </TouchableOpacity>
                 </View>
 
-                {/* Sign in with Google */}
+                {/* Sign up with Google */}
                 <TouchableOpacity
                   style={styles.googlePillBtn}
                   onPress={handleGoogleSignIn}
+                  disabled={loading}
                   activeOpacity={0.85}>
                   <AntDesign
                     name="google"
@@ -547,7 +614,7 @@ export default function LoginScreen() {
                     color="#4285F4"
                     style={styles.googleIcon}
                   />
-                  <Text style={styles.googlePillText}>Sign in with Google</Text>
+                  <Text style={styles.googlePillText}>Sign up with Google</Text>
                 </TouchableOpacity>
               </View>
             </>

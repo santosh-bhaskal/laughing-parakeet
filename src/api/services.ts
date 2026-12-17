@@ -1,20 +1,26 @@
-import apiClient from './client';
-import { ENDPOINTS } from './endpoints';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getExpoPushToken, notificationPlatform } from '../notifications/pushNotifications';
+import apiClient from "./client";
+import { ENDPOINTS } from "./endpoints";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  getExpoPushToken,
+  notificationPlatform,
+} from "../notifications/pushNotifications";
 
-const PUSH_TOKEN_STORAGE_KEY = '@expo_push_token';
+const PUSH_TOKEN_STORAGE_KEY = "@expo_push_token";
 
 export const pushNotificationService = {
   registerCurrentDevice: async () => {
     try {
       const token = await getExpoPushToken();
       if (!token) return;
-      await apiClient.post(ENDPOINTS.PUSH_TOKEN, { token, platform: notificationPlatform });
+      await apiClient.post(ENDPOINTS.PUSH_TOKEN, {
+        token,
+        platform: notificationPlatform,
+      });
       await AsyncStorage.setItem(PUSH_TOKEN_STORAGE_KEY, token);
     } catch (error) {
       // A notification setup failure must never prevent the user from signing in.
-      console.warn('Could not register Expo push notifications', error);
+      console.warn("Could not register Expo push notifications", error);
     }
   },
 
@@ -25,11 +31,18 @@ export const pushNotificationService = {
       // This runs before the auth token is removed, so the API can identify the user.
       await apiClient.delete(ENDPOINTS.PUSH_TOKEN, { data: { token } });
     } catch (error) {
-      console.warn('Could not remove Expo push token', error);
+      console.warn("Could not remove Expo push token", error);
     } finally {
       await AsyncStorage.removeItem(PUSH_TOKEN_STORAGE_KEY);
     }
   },
+};
+
+const persistAuthSession = async (token?: string, user?: any) => {
+  if (!token) return;
+  await AsyncStorage.setItem("@auth_token", token);
+  await AsyncStorage.setItem("@auth_user", JSON.stringify(user ?? null));
+  void pushNotificationService.registerCurrentDevice();
 };
 
 // ---------------- AUTH SERVICE ----------------
@@ -37,11 +50,7 @@ export const authService = {
   login: async (credentials: { email: string; password?: string }) => {
     const res = await apiClient.post(ENDPOINTS.LOGIN, credentials);
     const { token, user } = res.data?.data || res.data;
-    if (token) {
-      await AsyncStorage.setItem('@auth_token', token);
-      await AsyncStorage.setItem('@auth_user', JSON.stringify(user));
-      void pushNotificationService.registerCurrentDevice();
-    }
+    await persistAuthSession(token, user);
     return { token, user };
   },
 
@@ -50,14 +59,21 @@ export const authService = {
     return res.data;
   },
 
+  googleAuth: async (idToken: string) => {
+    const res = await apiClient.post(ENDPOINTS.GOOGLE_AUTH, { idToken });
+    const { token, user, isNewUser } = res.data?.data || res.data;
+    await persistAuthSession(token, user);
+    return { token, user, isNewUser };
+  },
+
   logout: async () => {
     await pushNotificationService.unregisterCurrentDevice();
-    await AsyncStorage.removeItem('@auth_token');
-    await AsyncStorage.removeItem('@auth_user');
+    await AsyncStorage.removeItem("@auth_token");
+    await AsyncStorage.removeItem("@auth_user");
   },
 
   getCurrentUser: async () => {
-    const json = await AsyncStorage.getItem('@auth_user');
+    const json = await AsyncStorage.getItem("@auth_user");
     return json ? JSON.parse(json) : null;
   },
 };
@@ -171,7 +187,8 @@ export const stockOutService = {
 
   getEntries: async (masterId: number | string) => {
     const res = await apiClient.get(ENDPOINTS.STOCKOUT_ENTRIES_BY_MASTER(masterId));
-    const entries = res.data?.entries || res.data?.data?.entries || res.data?.data || res.data;
+    const entries =
+      res.data?.entries || res.data?.data?.entries || res.data?.data || res.data;
     return Array.isArray(entries) ? entries : [];
   },
 

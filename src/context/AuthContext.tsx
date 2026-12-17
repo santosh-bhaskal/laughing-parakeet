@@ -17,6 +17,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (credentials: { email: string; password: string }) => Promise<void>;
   signup: (data: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
+  googleAuth: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -67,6 +68,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await login({ email: data.email, password: data.password });
   };
 
+  const googleSignIn = async (idToken: string) => {
+    const res = await authService.googleAuth(idToken);
+    if (res?.token) {
+      setToken(res.token);
+      setUser(res.user);
+    }
+  };
+
+  const googleAuth = async (idToken: string) => {
+    const res = await authService.googleAuth(idToken);
+    if (res?.token) {
+      setToken(res.token);
+      setUser(res.user);
+    }
+  };
+
   const logout = async () => {
     try {
       await authService.logout();
@@ -79,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, signup, googleAuth, logout }}>
       {children}
     </AuthContext.Provider>
   );

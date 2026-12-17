@@ -2,6 +2,7 @@ export const ENDPOINTS = {
   // Auth
   LOGIN: '/auth/login',
   SIGNUP: '/auth/signup',
+  GOOGLE_AUTH: '/auth/google',
   RESET_PASSWORD: '/auth/reset-password',
 
   // Expo push notifications
