@@ -1,61 +1,62 @@
 {
-  "expo": {
-    "name": "Broilix",
-    "slug": "broilix",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
-    "backgroundColor": "#166534",
-    "primaryColor": "#166534",
-    "ios": {
-      "supportsTablet": true,
-      "backgroundColor": "#166534"
-    },
-    "android": {
-      "package": "com.broilix.app",
-      "googleServicesFile": "./google-services.json",
-      "backgroundColor": "#166534",
-      "adaptiveIcon": {
-        "backgroundColor": "#166534",
-        "foregroundImage": "./assets/icon.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "POST_NOTIFICATIONS"
-      ]
-    },
-    "web": {
-      "favicon": "./assets/logo.png"
-    },
-    "plugins": [
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/icon.png",
-          "color": "#166534"
-        }
-      ],
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#166534",
-          "image": "./assets/logo.png",
-          "dark": {
-            "backgroundColor": "#166534",
-            "image": "./assets/logo.png"
-          },
-          "imageWidth": 260
-        }
-      ],
-      "expo-font",
-      "@react-native-google-signin/google-signin"
-    ],
-    "owner": "sanxcodes-team",
-    "extra": {
-      "eas": {
-        "projectId": "28ed1845-5380-47ac-81ff-829cc34385cf"
-      }
-    }
-  }
+    "expo":  {
+                 "name":  "Broilix",
+                 "slug":  "broilix",
+                 "version":  "1.0.0",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/icon.png",
+                 "userInterfaceStyle":  "automatic",
+                 "backgroundColor":  "#166534",
+                 "primaryColor":  "#166534",
+                 "ios":  {
+                             "supportsTablet":  true,
+                             "backgroundColor":  "#166534"
+                         },
+                 "android":  {
+                                 "package":  "com.broilix.app",
+                                 "googleServicesFile":  "./google-services.json",
+                                 "backgroundColor":  "#166534",
+                                 "adaptiveIcon":  {
+                                                      "backgroundColor":  "#166534",
+                                                      "foregroundImage":  "./assets/icon.png"
+                                                  },
+                                 "predictiveBackGestureEnabled":  false,
+                                 "permissions":  [
+                                                     "POST_NOTIFICATIONS"
+                                                 ]
+                             },
+                 "web":  {
+                             "favicon":  "./assets/logo.png"
+                         },
+                 "plugins":  [
+                                 [
+                                     "expo-notifications",
+                                     {
+                                         "icon":  "./assets/icon.png",
+                                         "color":  "#166534"
+                                     }
+                                 ],
+                                 [
+                                     "expo-splash-screen",
+                                     {
+                                         "backgroundColor":  "#166534",
+                                         "image":  "./assets/logo.png",
+                                         "dark":  {
+                                                      "backgroundColor":  "#166534",
+                                                      "image":  "./assets/logo.png"
+                                                  },
+                                         "imageWidth":  260
+                                     }
+                                 ],
+                                 "expo-font",
+                                 "@react-native-google-signin/google-signin"
+                             ],
+                 "owner":  "sanxcodes-team",
+                 "extra":  {
+                               "eas":  {
+                                           "projectId":  "28ed1845-5380-47ac-81ff-829cc34385cf"
+                                       }
+                           },
+                 "newArchEnabled":  false
+             }
 }
