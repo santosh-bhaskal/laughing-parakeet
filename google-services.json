@@ -12,7 +12,20 @@
           "package_name": "com.broilix.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "193274959376-s288c05j8nu8acc6hrrsd0acr0rndpqo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.broilix.app",
+            "certificate_hash": "d7025a7a101c0f5fb41ee1bfbde5ac3e527da21b"
+          }
+        },
+        {
+          "client_id": "193274959376-08p1cufc8vc2bijfvclc3nkqc39dh0fb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCB46FKt0VxR3xb7tQPUskURfqv2TypO4M"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "193274959376-08p1cufc8vc2bijfvclc3nkqc39dh0fb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

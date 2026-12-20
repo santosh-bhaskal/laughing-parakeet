@@ -12,12 +12,6 @@ import {
   Platform,
   Image,
 } from "react-native";
-import {
-  GoogleSignin,
-  isSuccessResponse,
-  isErrorWithCode,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
 import { MaterialIcons, Feather, AntDesign } from "@expo/vector-icons";
 import { AppTheme } from "../constants/theme";
 import { useAppTheme } from "../context/ThemeContext";
@@ -29,17 +23,10 @@ export default function LoginScreen() {
   const styles = useMemo(() => createStyles(theme, isDark), [theme, isDark]);
   const { login, signup, googleAuth } = useAuth();
 
-  const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  // Public OAuth web client ID used to obtain an ID token for the API.
+  const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+    "193274959376-08p1cufc8vc2bijfvclc3nkqc39dh0fb.apps.googleusercontent.com";
   const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
-
-  useEffect(() => {
-    if (googleWebClientId) {
-      GoogleSignin.configure({
-        webClientId: googleWebClientId,
-        ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}),
-      });
-    }
-  }, [googleWebClientId, googleIosClientId]);
 
   const [isLogin, setIsLogin] = useState(true);
 
@@ -156,7 +143,14 @@ export default function LoginScreen() {
     }
 
     setLoading(true);
+    let isErrorWithCode: any = () => false;
+    let statusCodes: any = {};
     try {
+      const google = require("@react-native-google-signin/google-signin");
+      const { GoogleSignin, isSuccessResponse } = google;
+      isErrorWithCode = google.isErrorWithCode;
+      statusCodes = google.statusCodes;
+      GoogleSignin.configure({ webClientId: googleWebClientId, ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}) });
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
       const response = await GoogleSignin.signIn();
 

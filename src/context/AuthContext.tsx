@@ -40,8 +40,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadStoredAuth = async () => {
     try {
-      const storedToken = await AsyncStorage.getItem('@auth_token');
-      const storedUser = await AsyncStorage.getItem('@auth_user');
+      // Never keep the app on the launch screen if the native storage bridge stalls.
+      const restore = Promise.all([
+        AsyncStorage.getItem('@auth_token'),
+        AsyncStorage.getItem('@auth_user'),
+      ]);
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Auth restore timed out')), 5000),
+      );
+      const [storedToken, storedUser] = await Promise.race([restore, timeout]);
 
       if (storedToken && storedUser) {
         setToken(storedToken);
