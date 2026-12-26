@@ -48,6 +48,7 @@ export default function LoginScreen() {
   const [agreeTerms, setAgreeTerms] = useState(true);
 
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   // Server URL configuration dialog
   const [showServerConfig, setShowServerConfig] = useState(false);
@@ -142,7 +143,7 @@ export default function LoginScreen() {
       return;
     }
 
-    setLoading(true);
+    setGoogleLoading(true);
     let isErrorWithCode: any = () => false;
     let statusCodes: any = {};
     try {
@@ -151,6 +152,7 @@ export default function LoginScreen() {
       isErrorWithCode = google.isErrorWithCode;
       statusCodes = google.statusCodes;
       GoogleSignin.configure({ webClientId: googleWebClientId, ...(googleIosClientId ? { iosClientId: googleIosClientId } : {}) });
+      try { await GoogleSignin.signOut(); } catch { /* no previous Google session */ }
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
       const response = await GoogleSignin.signIn();
 
@@ -191,7 +193,7 @@ export default function LoginScreen() {
         "Google authentication failed. Please try again.";
       Alert.alert("Google Sign-In Failed", msg);
     } finally {
-      setLoading(false);
+      setGoogleLoading(false);
     }
   };
 
@@ -349,15 +351,19 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   style={styles.googlePillBtn}
                   onPress={handleGoogleSignIn}
-                  disabled={loading}
+                  disabled={loading || googleLoading}
                   activeOpacity={0.85}>
-                  <AntDesign
-                    name="google"
-                    size={18}
-                    color="#4285F4"
-                    style={styles.googleIcon}
-                  />
-                  <Text style={styles.googlePillText}>Sign in with Google</Text>
+                  {googleLoading ? (
+                    <>
+                      <ActivityIndicator size="small" color="#4285F4" />
+                      <Text style={styles.googlePillText}>Signing in with Google...</Text>
+                    </>
+                  ) : (
+                    <>
+                      <AntDesign name="google" size={18} color="#4285F4" style={styles.googleIcon} />
+                      <Text style={styles.googlePillText}>Sign in with Google</Text>
+                    </>
+                  )}
                 </TouchableOpacity>
               </View>
 
@@ -600,15 +606,19 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   style={styles.googlePillBtn}
                   onPress={handleGoogleSignIn}
-                  disabled={loading}
+                  disabled={loading || googleLoading}
                   activeOpacity={0.85}>
-                  <AntDesign
-                    name="google"
-                    size={18}
-                    color="#4285F4"
-                    style={styles.googleIcon}
-                  />
-                  <Text style={styles.googlePillText}>Sign up with Google</Text>
+                  {googleLoading ? (
+                    <>
+                      <ActivityIndicator size="small" color="#4285F4" />
+                      <Text style={styles.googlePillText}>Signing in with Google...</Text>
+                    </>
+                  ) : (
+                    <>
+                      <AntDesign name="google" size={18} color="#4285F4" style={styles.googleIcon} />
+                      <Text style={styles.googlePillText}>Sign up with Google</Text>
+                    </>
+                  )}
                 </TouchableOpacity>
               </View>
             </>
